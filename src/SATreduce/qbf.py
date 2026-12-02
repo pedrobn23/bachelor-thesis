@@ -1,21 +1,19 @@
 """
-Module that implements QBF resolution
+Module that implements QBF resolution.
 """
-import copy
-from graph import Graph
+
 from pysat.solvers import Solver
-from pysat.card import CardEnc, EncType
 from pysat.formula import CNF
 
 
-class NaiveQBF():
+class NaiveQBF:
     """
-    This class work as a skeleton in order to define qbf solver based on SAT.
+    This class works as a skeleton in order to define a QBF solver based on SAT.
     """
 
     def __init__(self):
         """
-        Constructor of the class. Always create an empty solver
+        Constructor of the class. Always creates an empty solver.
         """
         self.formula = CNF()
         self.quantifiers = []
@@ -30,67 +28,67 @@ class NaiveQBF():
 
     def propagate_literal(self, variable):
         """
-        Add a literal to be propagated.
+        Add a literal to be propagated and remove its variable from quantifiers.
         """
+        if variable == 0:
+            raise ValueError('Variable must be a non-zero integer')
         self.propagate.append(variable)
         if variable in self.quantifiers:
             self.quantifiers.remove(variable)
+        if -variable in self.quantifiers:
+            self.quantifiers.remove(-variable)
 
     def add_clause(self, clause):
         """
-        Add a clause to the formula
+        Add a clause to the formula.
         """
-
         self.formula.append(clause)
 
     def add_quantifiers(self, quantifier):
         """
-        Add a quantifier to the quantifiers list.
-        Quantifiers are represented as integers. A positive
-        quantifiers is interpreted as an exists, as well as
-        a negative quantifiers is interpreted as a for all.
+        Add a quantifier to the quantifiers list (outermost to innermost).
+        Quantifiers are represented as non-zero integers. A positive
+        quantifier is interpreted as exists, while a negative quantifier
+        is interpreted as for all.
         """
-
-        if quantifier in self.quantifiers:
+        if quantifier == 0:
+            raise ValueError('Quantifier must be a non-zero integer')
+        if quantifier in self.quantifiers or -quantifier in self.quantifiers:
             raise ValueError('A variable can not be quantified twice')
 
         self.quantifiers.append(quantifier)
 
     def negate(self):
         """
-        negate the formula along with the quantifiers list.
+        Negate the formula along with the quantifiers list.
         """
+        for lit in self.propagate:
+            self.formula.append([lit])
+        self.propagate = []
         self.formula = self.formula.negate()
         self.quantifiers = [-quant for quant in self.quantifiers]
 
-    def __solve(quantifiers, formula, propagate):
+    @staticmethod
+    def __solve(quantifiers, solver, propagate):
         """
-        Private method that implements the recursión that solve the problem.
+        Private method that implements the recursion that solves the problem.
         """
         if quantifiers:
-            new_quant = copy.deepcopy(quantifiers)
-            quantifier = new_quant.pop()
+            quantifier = quantifiers[0]
+            rest = quantifiers[1:]
 
             if quantifier < 0:
-                return NaiveQBF.__solve(
-                    new_quant, formula,
-                    propagate + [quantifier]) and NaiveQBF.__solve(
-                        new_quant, formula, propagate + [-quantifier])
-            if NaiveQBF.__solve(new_quant, formula,
-                                    propagate + [quantifier]):
-                return True
-            return NaiveQBF.__solve(new_quant, formula,
-                                        propagate + [quantifier])
-        else:
-            solver = Solver(name='cd')
-            solver.append_formula(formula)
-            print(formula.clauses)
-            print(propagate)
-            return solver.solve(assumptions = propagate)
+                return (NaiveQBF.__solve(rest, solver, propagate + [quantifier])
+                        and NaiveQBF.__solve(rest, solver, propagate + [-quantifier]))
+            return (NaiveQBF.__solve(rest, solver, propagate + [quantifier])
+                    or NaiveQBF.__solve(rest, solver, propagate + [-quantifier]))
+
+        return solver.solve(assumptions=propagate)
 
     def solve(self):
         """
-        Solved the associated formula.
+        Solve the associated quantified boolean formula.
         """
-        return NaiveQBF.__solve(self.quantifiers, self.formula, self.propagate)
-
+        with Solver(name='cd') as solver:
+            solver.append_formula(self.formula)
+            return NaiveQBF.__solve(self.quantifiers, solver, list(self.propagate))

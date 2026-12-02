@@ -1,5 +1,5 @@
 def triple_equal(x, y, z, vpool):
-    return [[vpool.id(x), -vpool.id(y), vpool.id(z)],
+    return [[-vpool.id(x), -vpool.id(y), vpool.id(z)],
             [-vpool.id(x), vpool.id(y), -vpool.id(z)],
             [vpool.id(x), -vpool.id(y), -vpool.id(z)],
             [vpool.id(x), vpool.id(y), vpool.id(z)]]

@@ -1,12 +1,12 @@
 """
-This module implements some proves to check efficiency of hamilton method. 
-We compare the hamilton path that we have implemented with  a simple 
+This module implements some proofs to check efficiency of hamilton method.
+We compare the hamilton path that we have implemented with a simple
 backtrack search provided by mikkelam.
 
 Los grafos de ejemplo provienen de http://wwwinfo.deis.unical.it/npdatalog/
 """
 
-import random
+import os
 import time
 from SATreduce.graph import Graph
 import networkx as nx
@@ -15,11 +15,15 @@ import networkx as nx
 def hamilton(G):
     """
     Código obtenido de https://gist.github.com/mikkelam/ab7966e7ab1c441f947b.
-    Todo el crédito de esta función es de mikkelam
+    Todo el crédito de esta función es de mikkelam.
     """
-
-    F = [(G, [list(G.nodes())[0]])]
     n = G.number_of_nodes()
+    if n == 0:
+        return None
+    if n == 1:
+        return list(G.nodes())
+
+    F = [(G, [start]) for start in G.nodes()]
     while F:
         graph, path = F.pop()
         confs = []
@@ -40,7 +44,7 @@ def hamilton(G):
 def experiment(graph, make_backtrack):
     """
     Función experimento de prueba. No comprueba
-    la veracidad del resultado si no su velocidad.
+    la veracidad del resultado sino su velocidad.
     """
 
     print('Graph info:')
@@ -50,28 +54,32 @@ def experiment(graph, make_backtrack):
 
     start_time = time.time()
     print('SAT solving - ')
-    path = graph.find_hamiltonian_path()
+    graph.find_hamiltonian_path()
     print('Solving last: ', (time.time() - start_time), 'segs.')
     print('\n\n')
 
     if make_backtrack:
         print('Backtrack solving - ')
+        nx_graph = nx.Graph()
+        nx_graph.add_nodes_from(graph.vertices())
+        nx_graph.add_edges_from(graph.edges())
         start_time = time.time()
-        path = internet_hamilton(list(graph.edges()))
+        hamilton(nx_graph)
         print('Solving last: ', (time.time() - start_time), 'segs.')
         print('\n\n')
 
 
 if __name__ == '__main__':
     answer = input(
-    '''
-        Do you want to run bracktrack solver, in addition to the sat solver? 
-        (Warning: lot of time involved) : (Y/N) 
         '''
-    ) == 'Y'
+        Do you want to run backtrack solver, in addition to the sat solver?
+        (Warning: lot of time involved) : (Y/N)
+        '''
+    ).strip().upper() == 'Y'
+    graphs_dir = os.path.join(os.path.dirname(__file__), 'graphs')
     graph_list = [
-        'test/graphs/structured-type1-100nodes.txt',
-        'test/graphs/structured-type1-400nodes.txt',
+        os.path.join(graphs_dir, 'structured-type1-100nodes.txt'),
+        os.path.join(graphs_dir, 'structured-type1-400nodes.txt'),
     ]
 
     for filename in graph_list:

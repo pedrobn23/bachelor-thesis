@@ -14,10 +14,13 @@
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
 %----------------------------------------------------------------------------------------
 
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{float=false}{scrhack}
+\IfFileExists{spanish.ldf}{\PassOptionsToPackage{spanish,british}{babel}}{\PassOptionsToPackage{british}{babel}}
 \documentclass[
 12pt, % The default document font size, options: 10pt, 11pt, 12pt
 %oneside, % Two side (alternating margins) for binding by default, uncomment to switch to one side
-english, % ngerman for German
+%english, % ngerman for German (handled via babel options above)
 singlespacing, % Single line spacing, alternatives: onehalfspacing or doublespacing
 %draft, % Uncomment to enable draft mode (no pictures, no links, overfull hboxes indicated)
 %nolistspacing, % If the document is onehalfspacing or doublespacing, uncomment this  to set spacing in lists to single
@@ -32,23 +35,22 @@ headsepline, % Uncomment to get a line under the header
 
 \usepackage[utf8]{inputenc} % Required for inputting international characters
 \usepackage[T1]{fontenc} % Output font encoding for international characters
-\usepackage{stmaryrd}
+\IfFileExists{stmaryrd.sty}{\usepackage{stmaryrd}}{}
 \usepackage{mathpazo} % Use the Palatino font by default
 
 \usepackage[font=itshape]{quoting} 
 \usepackage[toc,page]{appendix}
 
 
-\usepackage[nogin]{Sweave}
+%\usepackage[nogin]{Sweave}
 \usepackage{pdfpages}
 
-\usepackage[backend=biber,style=numeric]{biblatex} % Use the bibtex backend with the authoryear citation style (which resembles APA)
+\usepackage[numbers]{natbib}
 
 \usepackage[activate={true,nocompatibility},final,tracking=true,kerning=true,spacing=true,factor=1100,stretch=10,shrink=10]{microtype}
 
 \usepackage{eso-pic}
-
-\addbibresource{./example.bib} % The filename of the bibliography
+\usepackage{xspace}
 
 \usepackage[autostyle=true]{csquotes} % Required to generate language-dependent quotes in the bibliography
 
@@ -79,9 +81,9 @@ headsepline, % Uncomment to get a line under the header
 \subject{Sciences} % Your subject area, this is not currently used anywhere in the template, print it elsewhere with \subjectname
 \keywords{} % Keywords for your thesis, this is not currently used anywhere in the template, print it elsewhere with \keywordnames
 \university{Universidad de Granada} % Your university's name and URL, this is used in the title page and abstract, print it elsewhere with \univname
-\department{\href{https://decsai.ugr.es/}{Department of Computer Science and Artificial Inteligence}} % Your department's name and URL, this is used in the title page and abstract, print it elsewhere with \deptname
+\department{\href{https://decsai.ugr.es/}{Department of Computer Science and Artificial Intelligence}} % Your department's name and URL, this is used in the title page and abstract, print it elsewhere with \deptname
 %\group{\ } % Your research group's name and URL, this is used in the title page, print it elsewhere with \groupname
-\faculty{\href{http://faculty.university.com}{Faculty Name}} % Your faculty's name and URL, this is used in the title page and abstract, print it elsewhere with \facname
+\faculty{\href{https://fciencias.ugr.es/}{Faculty of Sciences and ETSIIT}} % Your faculty's name and URL, this is used in the title page and abstract, print it elsewhere with \facname
 
 \AtBeginDocument{
 \hypersetup{pdftitle=\ttitle} % Set the PDF's title to your title
@@ -89,7 +91,7 @@ headsepline, % Uncomment to get a line under the header
 \hypersetup{pdfkeywords=\keywordnames} % Set the PDF's keywords to your keywords
 }
 
-\newcommand{\miTitulo}{The SAT Problem\xspace}
+\newcommand{\miTitulo}{The Satisfiability Problem\xspace}
 \newcommand{\miNombre}{Pedro Bonilla Nadal\xspace}
 \newcommand{\miGrado}{Doble Grado en Ingeniería Informática y Matemáticas}
 \newcommand{\miFacultad}{Facultad de Ciencias\\
@@ -98,13 +100,11 @@ headsepline, % Uncomment to get a line under the header
 % Añadir tantos tutores como sea necesario separando cada uno de ellos
 % mediante el comando `\\\medskip` y una línea en blanco
 \newcommand{\miTutor}{
-Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Artificial}}
+Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Artificial}
 }
 \newcommand{\miCurso}{2019-2020\xspace}
 
 
-\usepackage[utf8]{inputenc}
-\usepackage[spanish, british]{babel}
 \usepackage{caption}
 \usepackage{listings}
 \usepackage{adjustbox}
@@ -118,8 +118,56 @@ Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Art
 \usepackage{mathtools}
 \usepackage{epigraph}
 
-\usepackage{algorithm}
-\usepackage[noend]{algpseudocode}
+\usepackage{float}
+\newif\ifhavealgorithm
+\IfFileExists{algorithm.sty}{\havealgorithmtrue}{\havealgorithmfalse}
+\ifhavealgorithm
+  \usepackage{algorithm}
+\else
+  \newcounter{algorithm}[chapter]
+  \renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+  \makeatletter
+  \newcommand{\fps@algorithm}{htbp}
+  \newcommand{\ftype@algorithm}{4}
+  \newcommand{\ext@algorithm}{loa}
+  \newcommand{\fnum@algorithm}{Algorithm~\thealgorithm}
+  \newenvironment{algorithm}[1][htbp]{%
+    \@float{algorithm}[#1]%
+    \hrule\kern4pt
+  }{\kern4pt\hrule\end@float}
+  \makeatother
+\fi
+\newif\ifhavealgpseudo
+\IfFileExists{algpseudocode.sty}{\havealgpseudotrue}{\havealgpseudofalse}
+\ifhavealgpseudo
+  \usepackage[noend]{algpseudocode}
+\else
+  \newcounter{algline}
+  \newcounter{algindent}
+  \newcommand{\algitem}{\par\noindent\refstepcounter{algline}\makebox[2em][r]{\footnotesize\thealgline:\ }\hspace*{\numexpr\value{algindent}*12\relax pt}\ignorespaces}
+  \newenvironment{algorithmic}[1][0]{%
+    \setcounter{algline}{0}\setcounter{algindent}{0}%
+    \par\begingroup\parskip=2pt\parindent=0pt%
+  }{\par\endgroup}
+  \newcommand{\State}{\algitem}
+  \newcommand{\Procedure}[2]{\algitem\textbf{procedure}\ \textsc{#1}(#2)\stepcounter{algindent}}
+  \newcommand{\EndProcedure}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi}
+  \newcommand{\Function}[2]{\algitem\textbf{function}\ \textsc{#1}(#2)\stepcounter{algindent}}
+  \newcommand{\EndFunction}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi}
+  \newcommand{\If}[1]{\algitem\textbf{if}\ #1\ \textbf{then}\stepcounter{algindent}}
+  \newcommand{\ElsIf}[1]{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi\algitem\textbf{else if}\ #1\ \textbf{then}\stepcounter{algindent}}
+  \newcommand{\Else}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi\algitem\textbf{else}\stepcounter{algindent}}
+  \newcommand{\EndIf}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi}
+  \newcommand{\For}[1]{\algitem\textbf{for}\ #1\ \textbf{do}\stepcounter{algindent}}
+  \newcommand{\ForAll}[1]{\algitem\textbf{for all}\ #1\ \textbf{do}\stepcounter{algindent}}
+  \newcommand{\EndFor}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi}
+  \newcommand{\While}[1]{\algitem\textbf{while}\ #1\ \textbf{do}\stepcounter{algindent}}
+  \newcommand{\EndWhile}{\ifnum\value{algindent}>0\addtocounter{algindent}{-1}\fi}
+  \newcommand{\Return}{\textbf{return}\ }
+  \newcommand{\Call}[2]{\textsc{#1}(#2)}
+  \newcommand{\Require}{\algitem\textbf{Require:}\ }
+  \newcommand{\Ensure}{\algitem\textbf{Ensure:}\ }
+\fi
 
 \usepackage{tikz} % Diagramas conmutativos.
 \usetikzlibrary{positioning}
@@ -127,12 +175,7 @@ Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Art
 \usetikzlibrary{babel}
 \usetikzlibrary{automata}
 \usetikzlibrary{trees}
-\usepackage{xcolor}
-\usepackage{soul}
 \usepackage{graphicx}
-
-\usepackage{enumitem}
-\usepackage[dvipsnames]{xcolor}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{corollary}{Corollary}[theorem]
@@ -150,7 +193,7 @@ Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Art
 \definecolor{myred}{RGB}{128, 0, 0}
 \definecolor{mycolor}{RGB}{0, 128, 0}
 
-\usepackage[allcolors=myred]{hyperref}
+\AtBeginDocument{\hypersetup{allcolors=myred}}
 \usepackage{mathrsfs}
 
 \begin{document}
@@ -179,9 +222,13 @@ Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Art
 
 \include{preliminares/introduccion}               
 
-\begin{otherlanguage}{spanish}
-  \input{preliminares/summary}                    
-\end{otherlanguage}
+\IfFileExists{spanish.ldf}{%
+  \begin{otherlanguage}{spanish}
+    \input{preliminares/summary}
+  \end{otherlanguage}
+}{%
+  \input{preliminares/summary}
+}
 
 
 
@@ -196,14 +243,14 @@ Serafín Moral Callejón \\ \emph{Ciencias de la Computación e Inteligencia Art
 % Uncomment the lines as you write the chapters
 
 \input{Chapters/Chapter1}
-\input{Chapters/Complexity}
-\input{Chapters/Chapter4} 
+\input{Chapters/complexity}
+\input{Chapters/chapter4}
 \input{Chapters/lovasz}
 \input{Chapters/especialCases}
- \input{Chapters/DPLL}
+\input{Chapters/DPLL}
 \input{Chapters/random}
 \input{Chapters/pathBased}
-\input{Chapters/conclusions}
+\input{Chapters/Conclusions}
 
 %----------------------------------------------------------------------------------------
 %	THESIS CONTENT - APPENDICES
@@ -225,7 +272,7 @@ Professor Serafín Moral Callejón has helped me greatly with his corrections an
 
 The PySAT project has been a key piece in adding another dimension to this work, which otherwise would have been eminently theoretical. Without them it would not have been possible to demonstrate so efficiently the advantages that SAT research provides us with. \\
 
-Lastly, I thanks to all my classmates that has enriched this text, leaving a bit of their ideas in myself and in this project every time we discuss how a concept could be understand or clarified. In particular, conversations with the undergraduates Antonio Coín, Sofía Almeida, Yabir García, Antonio Martín and José María Martín,  and the graduates Pablo Baeyens and Francisco Luque have greatly influence this thesis.\\
+Lastly, I thank all my classmates who have enriched this text, leaving a bit of their ideas in myself and in this project every time we discussed how a concept could be understood or clarified. In particular, conversations with the undergraduates Antonio Coín, Sofía Almeida, Yabir García, Antonio Martín and José María Martín, and the graduates Pablo Baeyens and Francisco Luque have greatly influenced this thesis.\\
 
 
 %A mention should be made to my parents and sister, that has always been as present and supportive as possible and to Alicia that has never fail to cheer me up.
@@ -241,7 +288,8 @@ Lastly, I thanks to all my classmates that has enriched this text, leaving a bit
 %\nocite{*}
 
 \addcontentsline{toc}{chapter}{Bibliography}
-\printbibliography
+\bibliographystyle{plainnat}
+\bibliography{example}
 
 
 \end{document}  

@@ -9,7 +9,7 @@ A continuación describiremos la estructura interna de cada clase así como su f
 
 ## SATreduce
 
-Esta es una biblioteca que implementa varias reducciones de problemas NP-Duros a SAT. Disponemos de tres módulos principales: `graph`, `closest\_string` y `qbf`.
+Esta es una biblioteca que implementa varias reducciones de problemas NP-Duros a SAT. Disponemos de tres módulos principales: `graph`, `closest_string` y `qbf`.
 
 <p align="center">
   <img width="460" src="https://github.com/pedrobn23/TFG/blob/master/tesis/img/distribucion.png">
@@ -27,15 +27,15 @@ El módulo `graph` incluye la clase `Graph`. Esta realiza una representación de
 - `iterate_edges`
 - `find_hamiltonian_path`
 - `coloring`
-- `minimun_coloring`
+- `minimum_coloring`
 - `dominating_subset`
-- `minimun_dominating_subset`
+- `minimum_dominating_subset`
 
- También dispone de un método de clase `random_graph`, que genera un método aleatorio.
+También dispone de un método de clase `random_graph`, que genera un grafo aleatorio.
 
-El módulo closest string incluye unicamente dos funciones: `closest_string` y `minimum_distance`. Estas funciones trabajan sobre la clase bitarray que se puede encontrar [aquí](https://pypi.org/project/bitarray/).
+El módulo `closest_string` incluye únicamente dos funciones: `closest_string` y `minimum_distance`. Estas funciones trabajan sobre la clase `bitarray` que se puede encontrar [aquí](https://pypi.org/project/bitarray/).
 
-El módulo `qbf` incluye la clase `naiveQBF` que provee un esqueleto para la resolucion de fórmulas cuantificadas.
+El módulo `qbf` incluye la clase `NaiveQBF` que provee un esqueleto para la resolución de fórmulas cuantificadas.
 
 
 - `append_formula`

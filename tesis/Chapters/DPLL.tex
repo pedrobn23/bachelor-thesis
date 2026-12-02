@@ -27,15 +27,15 @@ We  will start with the approach based on the simple and well-known backtracking
 \end{algorithm}
 
 
-This algorithm describe a recursion with $0(2^n)$ complexity with $n$ being the number of variables. It also lends itself to describe a plethora of approaches varying how we choose the variable $x$ in line 4. This algorithm will be an upper bound in complexity and a lower bound in simplicity for the rest of algorithms in this section.
+This algorithm describes a recursion with $O(2^n)$ complexity, with $n$ being the number of variables. It also lends itself to describing a plethora of approaches varying how we choose the variable $x$ in line 6. This algorithm will be an upper bound in complexity and a lower bound in simplicity for the rest of the algorithms in this section.
 
 
-An easy modification can be done to improve a little its efficiency in the context of $k$-SAT. Choosing a clause of at most $k$ variable we could choose between $2^k-1$ satisfying assignments. The recursion equation of this algorithm will be $T(n) = (2^k-1)*(T(n-k))$, so it would have asymptotic upper bound $O(a^n)$ with $a^n = (2^k-1)^{\frac{1}{k}}<2^n$.
+An easy modification can be done to improve its efficiency a little in the context of $k$-SAT. Choosing a clause of at most $k$ variables we can branch over its at most $2^k-1$ satisfying assignments. The recurrence for this algorithm is $T(n) \le (2^k-1) T(n-k)$, so it has an asymptotic upper bound $O(a^n)$ with $a = (2^k-1)^{\frac{1}{k}}<2$.
 
 
-\subsection{Davis-Putman-Logemann-Loveland (DPLL) algorithm}
+\subsection{Davis-Putnam-Logemann-Loveland (DPLL) algorithm}
 
-This algorithm is an improvement of the backtracking algorithm, still really simple and prone to multiple modifications and improvements. This algorithm was develop by Martin Davis and Hillary Putnam in 1960 while they where studying Hilbert's tenth problem. Nonetheless, the most extended version is the improved algorithm develop by Martin Davis, George Logemann and Donald Loveland in 1962. 
+This algorithm is an improvement of the backtracking algorithm, still really simple and prone to multiple modifications and improvements. This algorithm was developed by Martin Davis and Hilary Putnam in 1960 while they were studying Hilbert's tenth problem. Nonetheless, the most widespread version is the improved algorithm developed by Martin Davis, George Logemann and Donald Loveland in 1962. 
 
 \begin{algorithm}
   \caption{DPLL}\label{dpll}
@@ -48,41 +48,41 @@ This algorithm is an improvement of the backtracking algorithm, still really sim
     \State
     \If{$F$ contains a unit clause $\{l\}$} \Return \texttt{DPLL}($F\{l=1\}$)
     \EndIf
-    \If{$F$ contains a pure literal l} \Return \texttt{DPLL}($F\{l=1\}$)
+    \If{$F$ contains a pure literal $l$} \Return \texttt{DPLL}($F\{l=1\}$)
   \EndIf
   \State
-  \State Choose $x \in Var(F)$ with an strategy.
-  \If{\texttt{DPLL}($F\{x=0\}$) = Satisfiables} \Return Satisfiable
+  \State Choose $x \in Var(F)$ with a strategy.
+  \If{\texttt{DPLL}($F\{x=0\}$) = Satisfiable} \Return Satisfiable
   \EndIf
   \State \Return \texttt{DPLL}$(F\{x=1\})$
   \EndProcedure
 \end{algorithmic}
 \end{algorithm}
 
-We could see to main differences:
+We can see three main differences:
 \begin{itemize}
-\item The algorithm try to look for backdoors and simplifications in lines 5 and 6. Although only some of these techniques are present, and even some implementations skip the pure  literal search, is an improvement. Search for autarks assignments or renames could also be a good idea.
+\item The algorithm tries to look for backdoors and simplifications in lines 6 and 8. Although only some of these techniques are present, and even some implementations skip the pure literal search, it is an improvement. Searching for autark assignments or renamings can also be a good idea.
 
-\item We can see that, although we present an algorithm for SAT, it can be adapted to FSAT by keeping a log of the calls to DPLL, and returning this log when Satisfiability is ensured.
+\item We can see that, although we present an algorithm for SAT, it can be adapted to FSAT by keeping a log of the calls to DPLL, and returning this log when satisfiability is ensured.
   
-\item It uses heuristics to select variables. It does not imply that they always are better chosen  (and there would be cases that run worse), but tend to be better. In practice, hard heuristics approaches give excellent results\cite{sinz2009problem}. The idea behind heuristics is trying to reduce as much as possible the number of branching steps. Many heuristics functions have been proposed. For the formulation of some of them we will define:
+\item It uses heuristics to select variables. It does not imply that they are always better chosen (and there are cases that run worse), but they tend to be better. In practice, heuristic approaches give excellent results \cite{sinz2009problem}. The idea behind heuristics is trying to reduce as much as possible the number of branching steps. Many heuristic functions have been proposed. For the formulation of some of them we define:
   \begin{equation}
     \begin{split}
-      f_k(u) & = \text{number of occurrences of literal } u \text{ in clauses of size k}\\
+      f_k(u) & = \text{number of occurrences of literal } u \text{ in clauses of size } k\\
       f(u) & = \text{number of occurrences of literal } u
 \end{split}
 \end{equation}
   
   \begin{itemize}
-  \item DLIS (dynamic largest individual sum): choose $u$ that maximizes $f$. Try first $u=1$.
-  \item DLCS (dynamic largest clause sum):  choose $u$ that maximizes $f(u)+f(\neg u)$. Try first whichever has largest individual sum.
-  \item Jeroslaw-Wang: For the one sided version choose $u$ such that maximizes the sum of the weights of the clauses that include the literal. For the two sided version choose a variable instead of a literal.
+  \item DLIS (dynamic largest individual sum): choose $u$ that maximizes $f(u)$. Try first $u=1$.
+  \item DLCS (dynamic largest clause sum): choose $u$ that maximizes $f(u)+f(\neg u)$. Try first whichever has the largest individual sum.
+  \item Jeroslow-Wang: For the one-sided version choose $u$ that maximizes the sum of the weights of the clauses that include the literal. For the two-sided version choose a variable instead of a literal.
   \item Shortest Clause: choose the first literal from the shortest clause, as this clause is one of the clauses with the biggest weight in $F$.
-  \item VSIDS: This heuristics function is a variation of DLIS. The difference is that once a conflict is obtained and the algorithm need to back track, the weight of that literals are increased by 1.
+  \item VSIDS (Variable State Independent Decaying Sum): This heuristic maintains a score for each literal; whenever a conflict occurs and a conflict clause is learned, the scores of the literals in the learned clause are increased by $1$, and periodically all scores are divided by a constant so that recent conflicts dominate.
   \end{itemize}
 \end{itemize}
 
-On \cite{gomes2009exploiting} differences in behauvior between differences between DPLL SAT-solvers are explored, mainly differences in behavior in randomized versions of the algorithm.
+In \cite{gomes2009exploiting} differences in behavior between DPLL SAT-solvers are explored, mainly in randomized versions of the algorithm.
 
 
 \subsection{Clause Learning}
@@ -103,38 +103,40 @@ In order to add clarity to the explanation we will introduce some definitions: C
   \end{itemize}
 \end{definition}
 
-It is clear that the third condition of the definition is the one that add meaning to it. Nonetheless the first two are important to bound the clauses that can be interesting. By adding conflict clauses more constraints are added to the formula, avoiding searching on assignments that will not satisfy the formula. The purpose of clause learning is to find conflict clauses. In order to do that we will built a implication graph and examine it when a conflict happens.\\
+It is clear that the third condition of the definition is the one that adds meaning to it. Nonetheless the first two are important to bound the clauses that can be interesting. By adding conflict clauses more constraints are added to the formula, avoiding searching on assignments that will not satisfy the formula. The purpose of clause learning is to find conflict clauses. In order to do that we will build an implication graph and examine it when a conflict happens.\\
 
-A decision is made every time a variable is assigned and its not part of a unit clause or is a pure literal, i.e., each time we make a non-forced decision. These decisions anidate, and the decision level refer to the number of anidations done when the literal $u$ was assigned to the value $a$.\\
+A decision is made every time a variable is assigned and it is not part of a unit clause or a pure literal, i.e., each time we make a non-forced decision. These decisions nest, and the decision level refers to the nesting depth at which the literal $u$ was assigned to the value $a$.\\
 
-The implication graph  is the directed graph that has as nodes a pair with a variable an a value assigned to that variable, and there is an edge from $(x,a_x)$ to $(y,a_y)$ if at some point, assign $x$ to $a_x$  makes mandatory that $y$ is assigned to $a_y$.  The idea behind this graph is to has a log of the decisions taken to expand the current partial assignment. Formally:
+The implication graph is the directed graph that has as nodes pairs consisting of a variable and a value assigned to that variable, and there is an edge from $(x,a_x)$ to $(y,a_y)$ if at some point assigning $x$ to $a_x$ forces $y$ to be assigned to $a_y$. The idea behind this graph is to keep a log of the decisions taken to expand the current partial assignment. Formally:
 
 
 \begin{definition}
-  Let $F$ be a CNF formula,$\{x_i : 1,...,n\} = Var(F)$, and $A=\{ a_i\in \{0,1\}:$ $ i\in \{1,...,n\}$. The associated implication graph $\mathcal{G}_{F,A}$ is defined inductively:
+  Let $F$ be a CNF formula, $\{x_i : i \in \{1,\dots,n\}\} = Var(F)$, and $A=\{ a_i\in \{0,1\} : i\in \{1,\dots,n\}\}$. The associated implication graph $\mathcal{G}_{F,A}$ is defined inductively:
   \begin{itemize}
   \item $\mathcal{G}_0$ is the empty graph, and $F_0 = F$.
-  \item From $\mathcal{G}_{i-1}, F_{i-1}$ we define $\mathcal{G}_{i},F_i$:
+  \item From $\mathcal{G}_{i-1}, F_{i-1}$ we define $\mathcal{G}_{i}, F_i$:
     \begin{itemize}
-  \item Let $x_j$ be the first variable in $Var(F_i)$. We add the node named $(x_j,a_j)$.
-  \item We define $F_i' = F_{i-1}\{x_j\to a_j\}$ and $\mathcal{G}_{i}=\mathcal{G}_{i-1}$.
-  \item Every unit clause $\{l\}$ in $F_{i}$, we add to $\mathcal{G}_{i}$ a node $(x,a)$ such that $(l)\{x\to a\} = 1$. Note that $(x,a)$ is unique as $l$ is a literal.
-
-  \item Every unit clause $\{l\}$ has an associated clause $C=\{l_{i_1},..,l_{i_k}\}\in F$ and a associated node $(x,a)$. Necessarily, all other literals in $C$ has been assigned already, so they has an associated node in the graph $(y,b)$. We add to $\mathcal{G}_{i}$ an edge from every associated node $(y,b)\to (x,a)$.
-  \item We define:
-    $$F_i = F_i'\{x\to a : (x,a) \text{ is a node associated to a unit clause in } F_i' \}$$
+  \item Let $x_j$ be the first variable in $Var(F_{i-1})$. We initialize $\mathcal{G}_{i}=\mathcal{G}_{i-1}$ and add the decision node $(x_j,a_j)$ to $\mathcal{G}_i$.
+  \item We define $F_i' = F_{i-1}\{x_j\to a_j\}$.
+  \item Repeatedly, while $F_i'$ contains a unit clause $\{l\}$ (until fixpoint or conflict):
+    \begin{itemize}
+    \item We add to $\mathcal{G}_{i}$ a node $(x,a)$ such that $(l)\{x\to a\} = 1$. Note that $(x,a)$ is unique as $l$ is a literal.
+    \item Every unit clause $\{l\}$ comes from an associated clause $C=\{l_{i_1},\dots,l_{i_k}\}\in F$. Necessarily, all other literals in $C$ have already been falsified, so they have associated nodes $(y,b)$ in $\mathcal{G}_i$. We add to $\mathcal{G}_{i}$ a directed edge $(y,b)\to (x,a)$ from each such node.
+    \item We update $F_i' \gets F_i'\{x\to a\}$.
+    \end{itemize}
+  \item We set $F_i = F_i'$.
   \end{itemize}
-  \item We repeat the process until either all variables are assigned or a conflict arise. The implication graph has a conflict if there are two nodes with the same variable and opposite value. The resulting graph will be $\mathcal{G}_{F,A}$
+  \item We repeat the process until either all variables are assigned or a conflict arises. The implication graph has a conflict if there are two nodes with the same variable and opposite values. The resulting graph is $\mathcal{G}_{F,A}$.
   \end{itemize}
-  We say that $x$ was assigned at \emph{decision level} $i$ if $x\in Var(F_{i-1})$ and $x \not\in F_i$. 
+  We say that $x$ was assigned at \emph{decision level} $i$ if $x\in Var(F_{i-1})$ and $x \notin Var(F_i)$. 
  \end{definition} 
 
- As we can see a decision graph is dependent of the order on which the variables are assigned (should a decision be made) and the value chosen for each variable when this decision happens.\\
+ As we can see, an implication graph depends on the order in which the variables are assigned (should a decision be made) and the value chosen for each variable when this decision happens.\\
 
- We will show a little example in order to clarify this definition.
+ We will show a small example in order to clarify this definition.
 \begin{example} Suppose that we have 
 $F = \{(x_1\vee x_2 \vee x_3), ( x_1 \vee x_2), (\neg x_1 \vee \neg x_2), (\neg x_3 \vee \neg x_4), (x_4 \vee x_2 \vee \neg x_3) \}$. 
-We make a list $A=\{1,1,1,0\}$ of values associated to each variable. We start by adding the node$(x_1,1)$ to $\mathcal{G}_1$. \\
+We make a list $A=\{1,1,1,0\}$ of values associated to each variable. We start by adding the node $(x_1,1)$ to $\mathcal{G}_1$. \\
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
@@ -147,7 +149,7 @@ We make a list $A=\{1,1,1,0\}$ of values associated to each variable. We start b
   \caption{$\mathcal{G}_1$ before unit propagation}
 \end{figure}
 
-Then we define $F_1' = F_0\{x_1\to 1\} =F_0\{x_1\to 1\} = F\{x_1 \to 1\}= \{(\neg x_2), (\neg x_3 \vee \neg x_4), (x_4 \vee x_2 \vee\neg x_3)\}$. We have an unit clause, therefore, we add a node$(x_2, 0)$, as this clause where associated in $F$ with the clause $(\neg x_1 \vee \neg x_2)$ we add an edge $(x_1,1)\to (x_2,0)$. As there were only one unit clause, we can define $F_1 = \{(\neg x_3 \vee \neg x_4), (x_4 \vee \neg x_3)\}$.
+Then we define $F_1' = F_0\{x_1\to 1\} = F\{x_1 \to 1\}= \{(\neg x_2), (\neg x_3 \vee \neg x_4), (x_4 \vee x_2 \vee\neg x_3)\}$. We have a unit clause, so we add the node $(x_2, 0)$; as this unit clause comes from the clause $(\neg x_1 \vee \neg x_2)$ in $F$, we add an edge $(x_1,1)\to (x_2,0)$. As there is only one unit clause, we obtain $F_1 = \{(\neg x_3 \vee \neg x_4), (x_4 \vee \neg x_3)\}$.
 
 \begin{figure}[H]
   \centering
@@ -165,7 +167,7 @@ Then we define $F_1' = F_0\{x_1\to 1\} =F_0\{x_1\to 1\} = F\{x_1 \to 1\}= \{(\ne
   \caption{$\mathcal{G}_1$ after unit propagation}
 \end{figure} 
 
-Once we have $F_1$ and $\mathcal{G}_i$ we continue the iteration. Therefore we choose the variable $x_3$ (as $x_1$ and $x_2$ where already assigned) and assign it to $1$ as we initially decided. Therefore we define $\mathcal{G}_2 = \mathcal{G}_1 $, and immediately after we add the node $(x_3,1)$. We define $F_2' = \{(\neg x_4), (x_4)\}$. We have two unit clauses. Solving them as done above we have: 
+Once we have $F_1$ and $\mathcal{G}_1$ we continue the iteration. We choose the variable $x_3$ (as $x_1$ and $x_2$ were already assigned) and assign it to $1$. Therefore we initialize $\mathcal{G}_2 = \mathcal{G}_1$ and add the node $(x_3,1)$. We obtain $F_2' = \{(\neg x_4), (x_4)\}$. We have two unit clauses: $(\neg x_4)$ from $(\neg x_3 \vee \neg x_4)$ (giving edge $(x_3,1)\to (x_4,0)$) and $(x_4)$ from $(x_4 \vee x_2 \vee \neg x_3)$ (giving edges $(x_2,0)\to (x_4,1)$ and $(x_3,1)\to (x_4,1)$):
 
 \begin{figure}[H]
   \centering
@@ -179,59 +181,58 @@ Once we have $F_1$ and $\mathcal{G}_i$ we continue the iteration. Therefore we c
     \node[mynode,below= of 2] (3) {\((x_3,1)\)};
     \node[mynode,right= of 3] (41) {\((x_4, 1)\)};
     \node[mynode,right= of 2] (40) {\((x_4, 0 )\)};
-    \draw[->] (1) -- (2) node[pos=0.1, sloped, above] {};
-    \draw[->] (3) -- (41) node[pos=0.1, sloped, above] {};
-    \draw[->] (3) -- (40) node[pos=0.1, sloped, above] {};
-    \draw[->] (2) -- (40) node[pos=0.1, sloped, above] {};
-    \draw[->] (41) -- (40) node[pos=0.1, sloped, above] {};
-    \draw[->] (40) -- (41) node[pos=0.5,  right] {Conflict};
+    \draw[->] (1) -- (2);
+    \draw[->] (3) -- (41);
+    \draw[->] (3) -- (40);
+    \draw[->] (2) -- (41);
+    \draw[dashed, thick] (40) -- (41) node[pos=0.5, right] {Conflict};
 
   \end{tikzpicture}
   \caption{$\mathcal{G}_2$ after unit propagation}
 \end{figure} 
-We can see that a conflict has arised. Therefore we can not continue iterating throw the process and $\mathcal{G}_{F,A} = \mathcal{G}_2$. Note that have we wanted to assign the values in other order, only a renaming would have been necessary. 
+We can see that a conflict has arisen. Therefore we cannot continue iterating through the process and $\mathcal{G}_{F,A} = \mathcal{G}_2$. Note that had we wanted to assign the values in another order, only a renaming would have been necessary. 
 \end{example} 
-As we already stated, the purpose of the implication graph is to show the root of the conflict. That is, we want to know what assignments led to the conflict. This could be made by making a set of nodes $N=\{(x_j,a_j: j\in 1,...,k)\}$ such that every path from a decision node to the conflict has to include one node of the set. This will be named a cut, not confuse with the graph theory concept.\\
+As we already stated, the purpose of the implication graph is to show the root of the conflict. That is, we want to know what assignments led to the conflict. This can be done by finding a set of nodes $N=\{(x_j,a_j) : j\in \{1,\dots,k\}\}$ such that every path from a decision node to the conflict includes at least one node of $N$. This is called a cut (not to be confused with the graph-theoretic cut).\\
 
 
-A conflict clause can be made from each cut $N$: once we have the set $N$, we can add a new clause $C = (l_1,...,l_k)$to $F$ such that $l_k = x_k$ if $a_k = 0$ and $l_k=\neg x_k$ otherwise.\\
+A conflict clause can be constructed from each cut $N$: once we have the set $N$, we add a new clause $C = (l_1 \vee \dots \vee l_k)$ to $F$ where $l_j = x_j$ if $a_j = 0$ and $l_j=\neg x_j$ otherwise.\\
 
-Let's summarize what we know until know:
+Let's summarize what we know until now:
 \begin{itemize}
-\item[-] We know how to make implication graph.
-\item[-] We know how to add conflict clauses from a cut of a implication graph with conflict.  
+\item[-] We know how to construct an implication graph.
+\item[-] We know how to add conflict clauses from a cut of an implication graph with a conflict.  
 \end{itemize}
 
-So we only has to learn strategies in order to detect cuts on implication graphs. Although every cut is enough to add conflict clauses, the most two common approaches are to choose cut are base on the idea of Unique Implication Point(UIP).  A UIP   is   a   vertex    that   dominates   both   vertices   corresponding   to   the   conflicting   variable. 
+So we only have to learn strategies in order to detect cuts in implication graphs. Although every cut yields a valid conflict clause, the two most common approaches are based on the idea of a Unique Implication Point (UIP). A UIP is a vertex at the current decision level that lies on every path from the current decision node to the conflict (i.e., dominates the conflict from the current decision node). 
 
 \begin{itemize}
-\item Last UIP - choosing every decision node that has a path to the conflict.
-\item First UIP - choosing the first unique point encountered. That is, following backward the implication graph from the conflict, choosing the first UIP.
+\item All-decision cut (and Last UIP): choosing every decision node that has a path to the conflict (the Last UIP is specifically the decision node of the current decision level, together with earlier-level nodes having paths to the conflict side).
+\item First UIP: choosing the first UIP encountered when traversing the implication graph backward from the conflict (together with earlier-level nodes having paths to the conflict side).
 \end{itemize}
 
 
-The first UIP tend to produce smaller clauses and experimental results \cite{tichy2006clause} \cite{zhang2001efficient} provide evidence in favor of it. It is commonplace on DPLL-based solver. The GRASP[\ref{sub:grasp}] algorithm was one of the first conflict driven solver, that is, a sat solver that implements a DPLL procedure based mainly on Clause Learning. \\
+The first UIP tends to produce smaller clauses and experimental results \cite{tichy2006clause,zhang2001efficient} provide evidence in favor of it. It is commonplace in DPLL-based solvers. The GRASP algorithm (Section~\ref{sub:grasp}) was one of the first conflict-driven solvers, that is, a SAT solver that implements a DPLL procedure based mainly on Clause Learning. \\
 
-We can incorporate clause learning to DPLL easily:
+We can incorporate clause learning into DPLL easily:
 \begin{algorithm}    
   \caption{Clause learning DPLL \cite{darwiche2009complete}}\label{cldpll}
   \begin{algorithmic}[1]
-    \Procedure{\texttt{Clause-Learning-DPLL} }{$F$}
+    \Procedure{\texttt{Clause-Learning-DPLL}}{$F$}
     \State $D \gets ()$ empty decision sequence
 	\State $\Gamma \gets \{\}$ empty set of learned clauses
 	\While{True} 
 		\If{unit resolution detects a contradiction in $F+\Gamma$ with $D$}
-			\If{$D$=()} \Return Unsatisfiable
+			\If{$D = ()$} \Return Unsatisfiable
 			\Else
 				\State $C \gets $ conflict clause
-				\State $m \gets $ devision level of $C$
+				\State $m \gets $ assertion level of $C$ (second-highest decision level in $C$, or $0$ if $C$ is unit)
 				\State $D \gets D[0:m]$ 
-				\State $\Gamma += C$
+				\State $\Gamma \gets \Gamma \cup \{C\}$
 			\EndIf
 
 		\Else
-			\If{There is no variable not implied by unit resolution} 
-				\State\Return Satisfiable
+			\If{there is no variable not implied by unit resolution} 
+				\State \Return Satisfiable
 			\Else
 				\State Add a decision on a variable $x$ not implied by unit resolution 
 			\EndIf
@@ -241,18 +242,18 @@ We can incorporate clause learning to DPLL easily:
 \end{algorithmic}
 \end{algorithm}
 
-On the algorithm $D[0:m]$ represents the first $m$ decisions of $D$.
+In the algorithm, $D[0:m]$ represents the first $m$ decisions of $D$.
 
 
 \section{Other complete algorithms}
 
 \subsection{Monien-Speckenmeyer (MS) Algorithm}
 \label{alg:MS}
-This algorithm is a variation of the DPLL-Shortest Clause algorithm, specifying that once you choose the shortest clause, all variables you choose should be from that clause until you satisfy it, as it will continue to be the shortest given that there is no clause with repeated literals as well as no clause that is a tautology. This algorithm (DPLLSC) on $k$-SAT generates a recursion such that $T(n) = \sum_{i=1}^kT(n-i)$. Under the hypothesis that MS does not has a under-exponential worst case complexity, then $T(n) = a^n$ for some $a \in (1,\infty)$.  Therefore,
+This algorithm is a variation of the DPLL-Shortest Clause algorithm, specifying that once you choose the shortest clause, all variables you choose should be from that clause until you satisfy it, as it will continue to be the shortest given that there is no clause with repeated literals as well as no clause that is a tautology. This algorithm (DPLLSC) on $k$-SAT generates a recurrence $T(n) = \sum_{i=1}^k T(n-i)$. Assuming $T(n) = a^n$ for some $a \in (1,\infty)$ and dividing by $a^{n-k}$ gives:
 
-$$a^k = \sum_{i=1}^kT(i) = \frac{1-a^k}{1-a}$$
+$$a^k = \sum_{i=0}^{k-1} a^i = \frac{1-a^k}{1-a},$$
 
-that solved in the equation $a^{k+1}+1 = 2a^k$. The difference between MS and DPLLSC is that MS includes an autark assignment search in addition to the unit clause search and generalizing the pure literal search (that would be a search of autarks of size 1). When we select a clause (the shortest) we first try to generate an autark with its variables and otherwise continue the algorithm.
+which simplifies to the equation $a^{k+1}+1 = 2a^k$. The difference between MS and DPLLSC is that MS includes an autark assignment search in addition to the unit clause search, generalizing the pure literal search (which is a search for autarks of size 1). When we select a shortest clause, we first try to generate an autark with its variables and otherwise continue the algorithm.
 
 
 \begin{algorithm}
@@ -266,58 +267,60 @@ that solved in the equation $a^{k+1}+1 = 2a^k$. The difference between MS and DP
     \State
     \If{$F$ contains a unit clause $\{l\}$} \Return \texttt{MS}$(F\{l\to 1\})$
     \EndIf
-    \If{$F$ contains a pure literal l} \Return{ \texttt{MS}$(F\{l\to 1\})$}
+    \If{$F$ contains a pure literal $l$} \Return \texttt{MS}$(F\{l\to 1\})$
   \EndIf
-  \State Choose the shortest clause $C = \{u_1,...,u_m\}$
-  \For{$i \in \{1,...,m\}$ }
-  \State $\alpha_1 := \{u_1\to 0,...,u_{i-1}\to 0,u_i\to 1\}$
-  \If{$\alpha_i$ is autark } \Return \texttt{MS}$(F\alpha_i)$
+  \State Choose the shortest clause $C = \{u_1,\dots,u_m\}$
+  \For{$i \in \{1,\dots,m\}$}
+  \State $\alpha_i := \{u_1\to 0,\dots,u_{i-1}\to 0,u_i\to 1\}$
+  \If{$\alpha_i$ is autark} \Return \texttt{MS}$(F\alpha_i)$
   \EndIf
   \EndFor
   \If{\texttt{MS}$(F\{u_1=1\})$} \Return 1
   \EndIf
-  \State \Return $MS(F\{u_1=0\})$
+  \State \Return \texttt{MS}$(F\{u_1=0\})$
   \EndProcedure
 \end{algorithmic}
 \end{algorithm}
 
 
-Other version of the algorithm repeats the last for-loop  in the successive calls of $F$ (calling \texttt{MS}$(F\alpha_i)$). Nonetheless we consider that with a deterministic heuristic (that, for example, choose the first clause between the set of clauses with minimum size) the result is equivalent and this provides a simpler algorithm.\\
+Another version of the algorithm repeats the last for-loop in the successive calls of $F$ (calling \texttt{MS}$(F\alpha_i)$). Nonetheless, with a deterministic heuristic (that, for example, chooses the first clause among the set of clauses of minimum size) the result is equivalent and this provides a simpler algorithm.\\
 
-For the $k$-SAT complexity analysis we have to consider whether or not an autark was found. If so, $T(n) \le T(n-1)$. Otherwise we are applying a non autark assignment that necessarily collide with a clause which size is at most $k-1$. Let us denote by $B(n)$ the number of recursive calls with n variables and under the hypothesis that there is a clause with at most $k-1$ variables. In this case $T(n) \le \sum_{i=1}^{k}B(n-i)$ and $B(n) \le \sum_{i=1}^{k-1}B(n-i)$. Both of these cases are worse than $T(n-1)$ so in order to study a worst case complexity we have to study the case when no autark is found. Under the hypothesis that $B(n) = a^n$ we get $a^k+1=2^{k-1}$. For $k=3$ we obtain $a=\frac{1 + \sqrt{5}}{2}$.
+For the $k$-SAT complexity analysis we have to consider whether or not an autark was found. If so, $T(n) \le T(n-1)$. Otherwise we are applying a non-autark assignment that necessarily touches a clause and reduces it to size at most $k-1$. Let us denote by $B(n)$ the number of recursive calls with $n$ variables under the hypothesis that there is a clause with at most $k-1$ variables. In this case $T(n) \le \sum_{i=1}^{k}B(n-i)$ and $B(n) \le \sum_{i=1}^{k-1}B(n-i)$. Both of these cases are worse than $T(n-1)$, so in order to study the worst-case complexity we analyze the case when no autark is found. Under the ansatz $B(n) = a^n$ we get $a^k+1=2a^{k-1}$. For $k=3$ we obtain $a=\frac{1 + \sqrt{5}}{2} \approx 1.618$.
 
 
 
 \subsection{Deterministic Local Search}
 
-The local search procedure on SAT context is the same as in other branches of computer science. The idea is that we start with an initial assignment $\alpha$ and search in the \emph{neighborhood} of $\alpha$ for a satisfying assignment, that is, those assignments that are close to $\alpha$ according to a distance $d$. 
+The local search procedure in the SAT context is the same as in other branches of computer science. The idea is that we start with an initial assignment $\alpha$ and search in the \emph{neighborhood} of $\alpha$ for a satisfying assignment, that is, those assignments that are close to $\alpha$ according to a distance $d$. 
 
 \begin{definition}
-  Let $\alpha$ and $\beta$ be assignments, we define the Hamming distance $d_\mathcal{H}$ as:
-  $$d_\mathcal{H}(\alpha,\beta) =  | \{ x \in Var(\alpha) \cup Var(\beta) : \alpha(x) \ne \beta(x) \} |$$
-  Note that in case that for every $y \in Var(\alpha) \backslash Var(\beta)$, we can  consider that $\alpha(y) = \upsilon$, and respectively with $\beta$.
+  Let $\alpha$ and $\beta$ be assignments; we define the Hamming distance $d_\mathcal{H}$ as:
+  $$d_\mathcal{H}(\alpha,\beta) =  | \{ x \in Var(\alpha) \cup Var(\beta) : \alpha(x) \ne \beta(x) \} |.$$
+  Note that for every $y \in Var(\alpha) \setminus Var(\beta)$ we consider $\beta(y) = \upsilon$, and symmetrically for $y \in Var(\beta) \setminus Var(\alpha)$ we consider $\alpha(y) = \upsilon$.
 \end{definition}
 
-For every $\alpha$ we define its neighborhood as $D(\alpha,\delta) = \{\beta : d_\mathcal{H}(\alpha,\beta) \le \delta\}$. In order for this algorithm to work is necessary that $\delta > 0$ and is preferable that $\delta << |Var(\alpha) \cup Var(\beta)|$, in order to avoid doing a backtrack. The procedure determines whether or not there is a satisfying assignment for $F$ in $D(\alpha,\delta)$. The procedure takes as input a CNF formula $F$, an assignment $\alpha$ and a positive integer $\delta$.
+For every $\alpha$ we define its neighborhood as $D(\alpha,\delta) = \{\beta : d_\mathcal{H}(\alpha,\beta) \le \delta\}$. In order for this algorithm to work it is necessary that $\delta > 0$, and it is preferable that $\delta \ll |Var(\alpha) \cup Var(\beta)|$ to avoid degenerating into backtracking. The procedure determines whether or not there is a satisfying assignment for $F$ in $D(\alpha,\delta)$. It takes as input a CNF formula $F$, an assignment $\alpha$ and a positive integer $\delta$.
 
 \begin{algorithm}
-  \caption{Local Search\cite{schoning2013satisfiability}}\label{ds}
+  \caption{Local Search \cite{schoning2013satisfiability}}\label{ds}
   \begin{algorithmic}[1]
     \Procedure{\texttt{LS}}{$F$, $\alpha$, $\delta$}
     \If{$F\alpha=1$} \Return Satisfiable
     \EndIf
     \If{$\delta=0$} \Return Unsatisfiable 
     \EndIf
-    \State Choose $C={l_1,...,l_n}\in F$ such that $C\alpha=0$
-  \For{$i \in \{1,...,n\}$ }
-  \State \Return \texttt{LS}($F$, $\alpha\circ\{l_1 \to 1\}$, $\delta$ -1)
-  \EndFor
-  \EndProcedure
+    \State Choose $C=\{l_1,\dots,l_k\}\in F$ such that $C\alpha=0$
+    \For{$i \in \{1,\dots,k\}$}
+    \If{\texttt{LS}($F$, $\alpha\circ\{l_i \to 1\}$, $\delta - 1$) = Satisfiable} \Return Satisfiable
+    \EndIf
+    \EndFor
+    \State \Return Unsatisfiable
+    \EndProcedure
 \end{algorithmic}
 \end{algorithm}
 
 
-For 3-SAT the running time is $O(m3^\delta)$ where $m$ is the number of clauses. This technique is useful on formulas with a great density of satisfying assignments. Nonetheless, until now this is an incomplete algorithm. The strategy to prove incompleteness is the following. Let $F$ be a CNF formula, such that $Var(F)=\{x_1,...,x_n\}$ and consider $\delta = n//2+n\%2$ where // is the integer division and \% is the modulo, and $\alpha_a = \{x_1 \to a,...,x_n\to a\}$. Then by running \texttt{LS}($F,\alpha_0,\delta$) and \texttt{LS}($F,\alpha_1,\delta)$ we have a complete algorithm. The asymptotic complexity for this algorithm is $O(3^{n/2}) \approx O(2^{0.793n})$. Note that in this context we only work with two-valued assignment, as we are not dealing with partial assignments.\\
+For 3-SAT the running time is $O(m 3^\delta)$ where $m$ is the number of clauses. This technique is useful on formulas with a high density of satisfying assignments. Nonetheless, so far this is an incomplete algorithm. The strategy to achieve completeness is the following. Let $F$ be a CNF formula with $Var(F)=\{x_1,\dots,x_n\}$ and consider $\delta = n//2+n\%2$ (where $//$ is integer division and $\%$ is the modulo), and $\alpha_a = \{x_1 \to a,\dots,x_n\to a\}$. Then by running \texttt{LS}($F,\alpha_0,\delta$) and \texttt{LS}($F,\alpha_1,\delta)$ we obtain a complete algorithm. The asymptotic complexity for this algorithm is $O^*(3^{n/2}) \approx O^*(2^{0.793n})$. Note that in this context we only work with two-valued assignments, as we are not dealing with partial assignments.\\
 
 \begin{algorithm}
   \caption{Complete Local Search}\label{cls}
@@ -327,125 +330,107 @@ For 3-SAT the running time is $O(m3^\delta)$ where $m$ is the number of clauses.
     \State $\alpha_0 \gets \{x_i \to 0 : 1 \le i \le n\}$
     \State $\alpha_1 \gets \{x_i \to 1 : 1 \le i \le n\}$
     \State
-    \If{\texttt{LS}($F$,$\alpha_0$, $n//2 + n\%2$)} \Return Satisfiable 
+    \If{\texttt{LS}($F$, $\alpha_0$, $n//2 + n\%2$) = Satisfiable} \Return Satisfiable 
     \EndIf
-    \State \Return \texttt{LS}($F$,$\alpha_1$, $n//2 + n\%2$)
+    \State \Return \texttt{LS}($F$, $\alpha_1$, $n//2 + n\%2$)
 	\EndProcedure
 \end{algorithmic}
 \end{algorithm}
 
 
 
-There is a natural way to generalize the idea of exploring all the space of assignments by coordinates local searches, and that is the covering codes.
+There is a natural way to generalize the idea of exploring all the space of assignments by coordinated local searches, and that is via covering codes.
 
 \begin{definition}
-  Let $X$ be a set of variables and let $A = \{\alpha_i: 1 \le i \le n\}$ be a set of two valued assignments over $X$, and $\delta$ be a positive integer. The pair $(A,\delta)$ is a \emph{covering code with Hamming radius} $\delta$ if for any  two-valued assignment  $\alpha$  over $X$, there exists $\alpha'\in A$ such that $d_\mathcal{H} (\alpha, \alpha') < \delta$.
+  Let $X$ be a set of variables, let $A = \{\alpha_i: 1 \le i \le t\}$ be a set of two-valued assignments over $X$, and let $\delta$ be a positive integer. The pair $(A,\delta)$ is a \emph{covering code with Hamming radius} $\delta$ if for any two-valued assignment $\alpha$ over $X$, there exists $\alpha'\in A$ such that $d_\mathcal{H} (\alpha, \alpha') \le \delta$.
 \end{definition}
 
 
-We can note that the only important thing about $X$ on a covering code is the number of variables that it has. Therefore a covering code $(A,\delta)$ for $X=\{x_1,...,x_n\}$ is also, after a renaming, a covering code for $Y=\{y_1,...,y_n\}$, therefore we can consider that $A$ is a \emph{covering code of length} $n$. When no details about the set of variables is given other than its length $n$ we assume is a covering code over the set $X = \{x_1,...,x_n\}$\\
+We can note that the only important thing about $X$ in a covering code is the number of variables that it has. Therefore a covering code $(A,\delta)$ for $X=\{x_1,\dots,x_n\}$ is also, after a renaming, a covering code for $Y=\{y_1,\dots,y_n\}$, so we can consider that $A$ is a \emph{covering code of length} $n$. When no details about the set of variables are given other than its length $n$, we assume it is a covering code over the set $X = \{x_1,\dots,x_n\}$.\\
 
 
-For the next lemma we introduce the \emph{Shannon's binary entropy function}, that will be useful when dealing with binomial coefficients. The information needed is provided on chapter1 \cite{mackay2003information} and Appendix on binomial coefficients \cite{schoning2013satisfiability}. Claude Shannon was a mathematician and electronic engineer, known as the father of Information Theory. 
+For the next lemma we introduce \emph{Shannon's binary entropy function}, which will be useful when dealing with binomial coefficients. The information needed is provided in Chapter 1 of \cite{mackay2003information} and the Appendix on binomial coefficients of \cite{schoning2013satisfiability}. Claude Shannon was a mathematician and electronic engineer, known as the father of Information Theory. 
 
 \begin{definition}
-  We define the \emph{Shannon's binary entropy function} as $\mathfrak{h}:(0,1)\to \mathbb{R}$ such that:
-  $$ \mathfrak{h}(\delta) = -  \delta \log_2 \frac{1}{\delta}  - (1-\delta)\log_2 \frac{1}{1-\delta}.$$
+  We define \emph{Shannon's binary entropy function} as $\mathfrak{h}:(0,1)\to \mathbb{R}$ such that:
+  $$ \mathfrak{h}(\delta) = \delta \log_2 \frac{1}{\delta}  + (1-\delta)\log_2 \frac{1}{1-\delta} = -\delta \log_2 \delta - (1-\delta)\log_2(1-\delta).$$
 \end{definition}
 
 \begin{proposition}\label{pro:shannon}
-  Let $\delta \in (0,1)$ and $n\in \mathbb{N}$, we have that:
+  Let $\delta \in (0, 1/2]$ and $n\in \mathbb{N}$; we have that:
   \begin{enumerate}
-\item $ \sum_{i=0}^{\delta n}  {n\choose i} \le 2^{\mathfrak{h}(\delta)n},$
-\item $ {n\choose i} =^{poly} 2^{\mathfrak{h}(\delta)n}.$
-\item $ 2^\mathfrak{h}(\delta) = \frac{1}{(\delta)^{(\delta) n}(1-\delta)^{(1-\delta) n}} $
+\item $ \sum_{i=0}^{\lfloor \delta n \rfloor}  {n\choose i} \le 2^{\mathfrak{h}(\delta)n},$
+\item $ {n\choose \lfloor \delta n \rfloor} =^{\text{poly}} 2^{\mathfrak{h}(\delta)n},$
+\item $ 2^{\mathfrak{h}(\delta)n} = \frac{1}{\delta^{\delta n}(1-\delta)^{(1-\delta) n}}, $
   \end{enumerate}
 
-  Where $=^{poly}$ means that the expressions are equals expect for a polynomial coefficient. 
+  where $=^{\text{poly}}$ means that the expressions are equal up to a polynomial factor. 
 \end{proposition}
 
-For the proof of 1. and 2. we refer to Appendix on binomial coefficients \cite{schoning2013satisfiability}. 3. is just a reformulation of the definition. 
+For the proof of 1. and 2. we refer to the Appendix on binomial coefficients in \cite{schoning2013satisfiability}. 3. is just a reformulation of the definition. 
 
-\begin{lemma}[lemma 5.3\cite{schoning2013satisfiability}]
-  For every $\epsilon > 0$ and $\delta \in (0, \frac{1}{2})$ there is a length $n_0$ so that there is a covering code $C_0 = (A=\{\alpha_i : 1\le i\le t\}, \delta n_0)$ of length $n_0$, with $t\le 2^{1-\mathfrak{h}(\delta)+\epsilon)n_0}$, where $\mathfrak{h}(\delta)$ is Shannon's binary entropy function.
+\begin{lemma}[Lemma 5.3 \cite{schoning2013satisfiability}]
+  For every $\epsilon > 0$ and $\delta \in (0, \frac{1}{2})$ there is a length $n_0$ so that there is a covering code $C_0 = (A=\{\alpha_i : 1\le i\le t\}, \lfloor \delta n_0 \rfloor)$ of length $n_0$, with $t\le 2^{(1-\mathfrak{h}(\delta)+\epsilon)n_0}$, where $\mathfrak{h}(\delta)$ is Shannon's binary entropy function.
   
 \end{lemma}
 
 \begin{proof}
-  As done with the LLL, we will prove this result with probabilistic existence. We fix a set of variables $X=\{ x_i : 1 \le i \le n\}$ choose $t$ random assignments over $x$ following a uniform distribution. 
+  As done with the LLL, we prove this result by probabilistic existence. We fix a set of variables $X=\{ x_i : 1 \le i \le n\}$ and choose $t$ random assignments $A = \{\alpha_1,\dots,\alpha_t\}$ over $X$ independently and uniformly. 
 
   We are going to prove that
 
-  $$P(\exists \alpha_0 \forall i\in 1,...,t : d_\mathcal{H} (\alpha_0,\alpha_1)  > \delta n) < 1.$$
+  $$P(\exists \alpha_0 \;\forall i\in \{1,\dots,t\} : d_\mathcal{H} (\alpha_0,\alpha_i)  > \delta n) < 1.$$
 
   We can see that 
 
 \begin{equation}
 \begin{split}
-  P(\exists \alpha_0 \forall i\in 1,...,t : d_\mathcal{H} (\alpha_0,\alpha_1)  < \delta n)  & =  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} P(d_{\mathcal{H}} (\alpha_0,\alpha) > \delta n)\\
+  P(\exists \alpha_0 \;\forall i\in \{1,\dots,t\} : d_\mathcal{H} (\alpha_0,\alpha_i)  > \delta n)  & \le  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} P(d_{\mathcal{H}} (\alpha_0,\alpha) > \delta n)\\
   & =  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} \left ( 1-P(d_{\mathcal{H}} (\alpha_0,\alpha) \le \delta n) \right )\\
-  & =^{1.}  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} \left ( 1- \frac{\sum_{j=0}^{\delta n} {n\choose j}}{2^n} \right )\\
-  & =^{2.}  2^n \left ( 1- \frac{\sum_{j=0}^{\delta n} {n\choose j}}{2^n} \right )^t\\
-  & \le^{3.}  2^n  e^{-t \frac{\sum_{j=0}^{\delta n} {n\choose j}}{2^n}}\\
-  & =^{4.}  \left (\frac{2}{e}\right )^n  \to_{n\to \infty} 0. 
+  & =^{1.}  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} \left ( 1- \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n} \right )\\
+  & =^{2.}  2^n \left ( 1- \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n} \right )^t\\
+  & \le^{3.}  2^n  e^{-t \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n}}\\
+  & =^{4.}  \left (\frac{2}{e}\right )^n  \xrightarrow[n\to \infty]{} 0, 
 \end{split}
 \end{equation}
 
-Where $A_{X}$ is the set of all two-valued assignments over $X$, 1. is because of results on binomials distribution, 2. is because the expresion is independent of eithet $\alpha_0$ and $\alpha$, 3. is because properties derived on the fact that $\lim (1-\frac{1}{n})^n \to e$ and 4. is because we have yet to define $t$ and we choose to define it as:
-$$ t = \frac{n2^n}{\sum_{j=0}^{\delta n} {n\choose j}}.$$
+where $A_{X}$ is the set of all two-valued assignments over $X$, 1. follows from the uniform distribution over $\{0,1\}^n$, 2. holds because the expression is independent of both $\alpha_0$ and $\alpha$, 3. uses the inequality $1 - x \le e^{-x}$ for all $x \in \mathbb{R}$, and 4. comes from setting:
+$$ t = \left\lceil \frac{n 2^n}{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}} \right\rceil.$$
 
-As  $\left (\frac{2}{e}\right )^n  \to_{n\to \infty} 0 $ for some $n_0$ big enough we have that $P(\exists \alpha_0 \forall i\in 1,...,t : d_\mathcal{H} (\alpha_0,\alpha_1)  < \delta n) < 1$ and therefore there exists a covering on which  such $\alpha$ does not exists. To end the proof, we consider that:
+Since $\left (\frac{2}{e}\right )^n \to 0$ as $n\to\infty$, for some $n_0$ big enough we have $P(\exists \alpha_0 \;\forall i\in \{1,\dots,t\} : d_\mathcal{H} (\alpha_0,\alpha_i) > \delta n_0) < 1$, and therefore there exists a covering code for which no such $\alpha_0$ exists. To end the proof, we note that for $n_0$ sufficiently large:
 
-$$ t = \frac{n_02^n_0}{\sum_{j=0}^{\delta n_0} {n_0\choose j}} \le^{5.} 2^{1-\mathfrak{h}(\delta)+\epsilon)n_0}.$$
+$$ t = \left\lceil \frac{n_0 2^{n_0}}{\sum_{j=0}^{\lfloor \delta n_0 \rfloor} {n_0\choose j}} \right\rceil \le^{5.} 2^{(1-\mathfrak{h}(\delta)+\epsilon)n_0},$$
 
-where 5. is a direct consequence of proposition[\ref{pro:shannon}].
+where 5. is a direct consequence of Proposition~\ref{pro:shannon}.
 
 \end{proof}
 
 \begin{remark}
-  Every covering code $C = (\{\alpha_i : 1 \le i \le k\},\delta)$ of length $n$ can be \emph{truncated} to a covering code $C' = (\{\alpha_i' : 1 \le i \le k\},\delta)$ of length $m < n$  with $\alpha_i'$ defined as:
-  $$
-\alpha_i'(x)=
-\begin{cases}
-  \alpha_i(x) & x \in \{x_i:1\le i \le m\},\\
-  \upsilon& \text{otherwise}.
-\end{cases}
-$$
-
-
+  Every covering code $C = (\{\alpha_i : 1 \le i \le t\},\delta)$ of length $n$ can be \emph{truncated} to a covering code $C' = (\{\alpha_i' : 1 \le i \le t\},\delta)$ of length $m < n$ with $\alpha_i'$ defined by restricting $\alpha_i$ to $\{x_1,\dots,x_m\}$.
 \end{remark}
 
 \begin{remark}
-  Every covering code  $C = (\{\alpha_i : 1 \le i \le k\},\delta n_0)$ of length $n$ can be \emph{extended} to a covering code $C' = (\{\alpha_{i_1,...,i_{m//n+1}}' : 1 \le i_j \le k \},\delta n)$ of length $m > n$  with $\alpha_i'$ defined as:
-
-  $$
-\alpha_{i_1,...,i_{m//n+1}}'(x)=
-\begin{cases}
-  \alpha_{i_j}(x) & x \in \{x_i:n(j-1)+1\le i \le nj\},\\
-  \upsilon& \text{otherwise}.
-\end{cases}
-$$
-
+  Every covering code $C = (\{\alpha_i : 1 \le i \le t\},\delta n)$ of length $n$ can be \emph{extended} to a covering code $C' = (\{\alpha_{i_1,\dots,i_q}' : 1 \le i_j \le t \}, q \delta n)$ of length $m > n$, where $q = \lceil m/n \rceil$, by concatenating $q$ codewords of $C$ (on blocks of $n$ variables, shifting indices by $n(j-1)$ for block $j$) and truncating to the first $m$ variables.
 \end{remark}
 
-Then, for every $\epsilon >0$, setting $\delta = 0.5$ we have a covering code $C_0$. We can suppose that for implementing our algorithm we have such covering without any need of processing for our algorithm, as we can brute-force look for it once, and then the algorithm can run as many time as required without any need of repeating those computations. 
+Then, for every $\epsilon >0$, setting $\delta = \frac{1}{k+1}$ (for $3$-SAT, $\delta = \frac{1}{4} \in (0, 1/2)$) we obtain a covering code $C_0$. We can suppose that for implementing our algorithm we have such a covering code precomputed, as we can brute-force search for it once and then reuse it on any input formula without repeating those computations. 
 
 
 
 \begin{algorithm}
   \caption{Covering Code Local Search}\label{ccls}
 \begin{algorithmic}[1]
-  \State $C_0 \gets $ the covering code provided by the lemma for $\epsilon > 0\land \delta = 0.5$ 
+  \State $C_0 \gets $ the covering code provided by the lemma for $\epsilon > 0$ and $\delta = \frac{1}{4}$ (for $3$-SAT)
   \Procedure{\texttt{Covering-Codes-LS}}{$F$}
   \State $n \gets |Var(F)|$
 
   \If{$n \le n_0$} \Return \texttt{CLS}($F$)
   \EndIf 
 
-  \State $C=(A,\delta n_0) \gets $ the extended covering code of $C_0$ to $n$ variables
+  \State $C=(A, r) \gets $ the extended covering code of $C_0$ to $n$ variables (with radius $r = \lceil n/n_0 \rceil \lfloor \delta n_0 \rfloor$)
 
   \For{$\alpha \in A$ }
-  \If{\texttt{LS}($F$, $\alpha$, $\delta n$) = Satisfiable} \Return Satisfiable
+  \If{\texttt{LS}($F$, $\alpha$, $r$) = Satisfiable} \Return Satisfiable
   \EndIf
   \EndFor
 
@@ -454,10 +439,10 @@ Then, for every $\epsilon >0$, setting $\delta = 0.5$ we have a covering code $C
 \end{algorithmic}
 \end{algorithm}
 
-This algorithm for $3$-SAT run on $O((1.5 + \epsilon)^n)$\cite{dantsin2000deterministic}.\\
+This algorithm for $3$-SAT runs in $O((1.5 + \epsilon)^n)$ \cite{dantsin2000deterministic}.\\
 
 
-In fact what made this algorithm relevant is that its performs different from DPLL algorithm. No only on complexity but on what formulas it is able to solve efficiently.When we reduce a problem to SAT we have to take into account how a SAT will behave with our formulas, and from that we have to consider how to code it (if several alternative codings are available). LS allows us to not only design formulas that will work well in a DPLL search. \\
+In fact what makes this algorithm relevant is that it performs differently from the DPLL algorithm: not only in complexity, but also in what formulas it is able to solve efficiently. When we reduce a problem to SAT we have to take into account how a SAT solver will behave with our formulas, and from that consider how to encode it (if several alternative encodings are available). LS allows us to not only design formulas that work well in a DPLL search. \\
 
 
   

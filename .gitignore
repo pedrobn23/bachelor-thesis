@@ -1,24 +1,106 @@
+# --- LaTeX ---
+# Core auxiliary & log files
 *.aux
-*.glo
-*.idx
+*.lof
 *.log
+*.lot
+*.fls
+*.out
 *.toc
-*.ist
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+*.dvi
+*.xdv
+*.ps
+
+# Bibliography (BibTeX / BibLaTeX / Biber)
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+# Index, glossary & acronyms
 *.acn
 *.acr
 *.alg
-*.bbl
-*.blg
-*.dvi
 *.glg
+*.glo
 *.gls
+*.glsdefs
+*.idx
 *.ilg
 *.ind
-*.lof
-*.lot
+*.ist
+*.xdy
+
+# Build tools & SyncTeX
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+latex.out/
+
+# Beamer, minitoc, hyperref, listings, minted, todonotes, etc.
+*.nav
+*.snm
+*.vrb
 *.maf
 *.mtc
-*.mtc1
-*.out
-*.synctex.gz
+*.mtc[0-9]*
+*.brf
+*.lol
+*.loa
+*.tdo
+*.thm
+*.spl
+*.pyg
+_minted*/
+*.mintedcmd
+*.mintedmd5
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Editors & OS ---
+# Vim / Emacs / AUCTeX
+*.swp
+*.swo
+*~
+\#*#
+.#*
+auto/
+*.bak
+
+# IDEs
+.vscode/
+.idea/
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# --- Project ---
 lecturas/*

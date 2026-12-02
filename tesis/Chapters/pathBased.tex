@@ -39,284 +39,285 @@ All test cases are done in an ARCH-BASED OS. In particular:
   \url{https://github.com/pedrobn23/TFG/tree/master/src}
 \end{center}
 
-The code uploaded may be subject to small modifications or corrections, so we recommend to check the link best. On this repository you will also find this document and all the .text files attached to it.  
+The code uploaded may be subject to small modifications or corrections, so we recommend checking the link directly. In this repository you will also find this document and all the \texttt{.tex} files attached to it.  
 
 
 \section{PySAT}
-PySAT\cite{imms-sat18} is a library developed for python SAT solving. It has been primarily develop by Alexey Ignatiev, Antonio Morgado, Joao Marques-Silva since 2018. Among their feature we can highlight:
+PySAT \cite{imms-sat18} is a library developed for Python SAT solving. It has been primarily developed by Alexey Ignatiev, Antonio Morgado, and Joao Marques-Silva since 2018. Among its features we can highlight:
 
 \begin{itemize}
-\item Solvers:  PySAT include some solvers of great diffusion. Namely
+\item Solvers: PySAT includes some widely used solvers. Namely:
   \begin{itemize}
-  \item CaDiCaL: A CDCL based, developed by Armin Biere et al. Armin Biere is one of the leading voices in SAT Solving. Is one of editors of Handbook of Satisfiability. CaDiCaL won the SAT Race 2019.
-  \item MapleSAT: Another variations of DPLL. It used an specific heuristic: the learning rate branching heuristic (LRB), which is inspired in the ones that are used for in Machine Learning as in Decision Trees. MapleSAT is developed by the University of Waterloo, and is the winner of SAT competition 2018.
-  \item Minisat: is ''a minimalistic, open-source SAT solver, developed to help researchers and developers alike to get started on SAT.'' Is one of the main references in SAT solving. This year SAT competitions included a MiniSAT Hack Track, that aim to display the best improvements possible to the classical MiniSAT with only minor changes (<10 lines).
+  \item CaDiCaL: A CDCL-based solver developed by Armin Biere et al. Armin Biere is one of the leading voices in SAT solving and is one of the editors of the \emph{Handbook of Satisfiability}. CaDiCaL won the SAT Race 2019.
+  \item MapleSAT: Another variation of DPLL. It uses a specific heuristic: the learning rate branching heuristic (LRB), which is inspired by those used in Machine Learning such as in Decision Trees. MapleSAT is developed by the University of Waterloo, and won the SAT Competition 2018.
+  \item MiniSat: ``a minimalistic, open-source SAT solver, developed to help researchers and developers alike to get started on SAT.'' It is one of the main references in SAT solving. Recent SAT competitions included a MiniSat Hack Track, aiming to display the best improvements possible to the classical MiniSat with only minor changes ($<10$ lines).
   \end{itemize}
 
-  We will use generally the solver CaDiCaL. The solvers read a formula as a list of list of integers, negated or not. Should an integer $n$ exists, it assumes that all integers in $\{1,...,n\}$ exist as variable. Each particular solver is a class. The class \texttt{Solver} is a wrapper that works as an interface between the users and a solver. 
+  We will generally use the solver CaDiCaL. The solvers read a formula as a list of lists of integers, negated or not. Should an integer $n$ appear, it assumes that all integers in $\{1,\dots,n\}$ exist as variables. Each particular solver is a class. The class \texttt{Solver} is a wrapper that works as an interface between the user and a solver. 
 
 
   
-\item Cardinality Encodings: PySAT includes a series of cardinality encodings.  This will play an important in the development of reductions, as this type of constraints are commonplace on problems. An example the formula explained in the lemma[\ref{lemma:cooklevin}], that is the called pairwise encoding. There are two classes involved:
+\item Cardinality Encodings: PySAT includes a series of cardinality encodings. This plays an important role in the development of reductions, as this type of constraint is commonplace in problems. An example is the formula explained in Lemma~\ref{lemma:cooklevin}, which is the so-called pairwise encoding. There are two classes involved:
   \begin{itemize}
-  \item \texttt{IDPool}: a class that help us manage variables without having personally to have a log of what variable is associated to each integer. Nonetheless, we do not consider this class to be a black box. Reading the code we recognize that the variables are named after their order of arrival. This details is important in order to solve some function problems.
-  \item \texttt{CardEnc}: a class that allow us to encode cardinality restrictions of the type atmost, atleast and equals. I feel proud to say that I notified a bug in this particular class relative to a unidiomatic use of Python that derived in a error, while thoroughly studying the project.  
->  \end{itemize}
+  \item \texttt{IDPool}: a class that helps us manage variables without having to manually keep a log of which variable is associated with each integer. Nonetheless, we do not consider this class to be a black box. Reading the code we recognize that the variables are numbered according to their order of arrival. This detail is important in order to solve some function problems.
+  \item \texttt{CardEnc}: a class that allows us to encode cardinality restrictions of the types \texttt{atmost}, \texttt{atleast} and \texttt{equals}. I feel proud to say that I reported a bug in this particular class relative to an unidiomatic use of Python that resulted in an error, while thoroughly studying the project.  
+  \end{itemize}
 
 \end{itemize}
 
 
 \section{Reductions}
 \subsection{Graph based Problems}
-In order to demonstrate the utility of SAT, a series of reductions will be developed. This will imply a formal approach to the resolution of the problems, as well as deploying a little theoretical background to some problems when needed. Also we would like to show that this technique provides sometimes really simple approximations to the problems. We start approaching graph related problems, for two reasons:
+In order to demonstrate the utility of SAT, a series of reductions will be developed. This will imply a formal approach to the resolution of the problems, as well as deploying a little theoretical background to some problems when needed. Also we would like to show that this technique sometimes provides really simple approaches to the problems. We start approaching graph-related problems for two reasons:
 
 \begin{enumerate}
-\item The graphs arouse interest both in mathematics and in computer science, thus deriving a work that could be interesting for profiles coming from both subjects.
-\item We want to use SAT to solve problems at least as complex as SAT. Thus, we look for problems that are NP-Hard. Some of the most important classical NP-Problems\ are defined over graphs. 
+\item Graphs arouse interest both in mathematics and in computer science, thus deriving a work that can be interesting for profiles coming from both subjects.
+\item We want to use SAT to solve problems at least as complex as SAT. Thus, we look for problems that are NP-Hard. Some of the most important classical NP-complete problems are defined over graphs. 
 \end{enumerate}
  
-We choose to solve three of the 21 Karp's NP-Complete problems\cite{karp1972reducibility}, namely:
+We choose to solve three of Karp's 21 NP-Complete problems \cite{karp1972reducibility}, namely:
 \begin{itemize}
 \item Hamiltonian Path.
 \item Proper Coloring.
-\item Dominant Subseting.
+\item Dominating Set (Dominant Subset).
 \end{itemize}
 
-When we talk about graph in this subsection we will consider undirected graphs only, more precisely, undirected graphs without more than one edge between two nodes and no loops.
+When we talk about graphs in this subsection we will consider simple undirected graphs only, i.e., undirected graphs without multiple edges between two nodes and with no loops.
 
-These problems are among the most representatives of graphs theory, so we believe that there is a great interest developing a library to solve then. Thorough the chapter, when we refer to $\mathcal{C}(A)$ we do it in the context of the lemma \ref{lemma:cooklevin}.
+These problems are among the most representative in graph theory, so we believe that there is great interest in developing a library to solve them. Throughout the chapter, when we refer to $\mathcal{C}(A)$ we do so in the context of Lemma~\ref{lemma:cooklevin}.
 
 
 \subsubsection{Hamiltonian Path}
 
-The problem of, given a graph, whether there exists a Hamiltonian Path is well know to be NP-Complete. Then by Cook Theorem it is known that a reduction from the problem of the Hamiltonian Cycle to SAT exists. This theorem is constructive, so it effectively does gives a reduction. Nonetheless, this reduction is unmanageable and in order to use SAT-solvers to improve Hamiltonian cycle resolution it would be necessary to provide easier programming techniques. On this subsection an alternative reduction will be shown.
+The problem of deciding, given a graph, whether there exists a Hamiltonian path is well known to be NP-Complete. Then by Cook's Theorem it is known that a reduction from the Hamiltonian cycle problem to SAT exists. This theorem is constructive, so it effectively gives a reduction. Nonetheless, this reduction is unmanageable, and in order to use SAT-solvers to solve Hamiltonian cycle instances it is necessary to provide more direct encodings. In this subsection an alternative reduction will be shown.
 
 \begin{definition}
-  A Hamiltonian cycle (resp. path) is a cycle (resp. path) that visits every node in a graph only once. The associated problem is to check, given a graph, whether such cycle (resp. path) exists.
+  A Hamiltonian cycle (resp. path) is a cycle (resp. path) that visits every node in a graph exactly once. The associated problem is to check, given a graph, whether such a cycle (resp. path) exists.
 \end{definition}
 
-We will consider the problem of the Hamiltonian cycle of undirected graphs. Therefore an edge would have two sources instead of a source and a target as it is regarded on directed graphs.\\
+We will consider the problem of the Hamiltonian cycle on undirected graphs. Therefore an edge is unordered rather than having a source and a target as in directed graphs.\\
 
-This problem is a very good example to represent what means to use a SAT-solver to solve a hard problem. The presented reduction is done as shown in \cite{49593}, with a minor error solved.\\
+This problem is a very good example of what it means to use a SAT-solver to solve a hard problem. The presented reduction is based on \cite{49593}, with a minor error fixed.\\
 
 
-It moves the complexity of the problem from how to solve it to how to implement a SAT-solver.The reduction will encode the Hamiltonian cycle problem as a SAT problem. We use the same reduction in order to reduce both the problem for the Hamiltonian path and the Hamiltonian cycle.\\
+It moves the complexity of the problem from how to solve it to how to implement a SAT-solver. The reduction encodes the Hamiltonian path and Hamiltonian cycle problems as SAT instances using the same variables.\\
 
-Let $G=(V=\{ v_1,...,v_n\},E= \{e_1,...,e_m\})$ be a graph. To reduce it to a SAT problem, we will first define the variables $\{x_{i,j}: i\in 1,...,n ; j\in 1,...,n \}$. If the variable $x_{i,j}$ is assigned to true it would mean that the vertex $v_i$ is in position $j$ in the path. We would like to find a assignment of these variables that satisfy the following clauses.
+Let $G=(V=\{ v_1,\dots,v_n\},E= \{e_1,\dots,e_m\})$ be a graph. To reduce it to a SAT problem, we first define the variables $\{x_{i,j}: i\in \{1,\dots,n\},\; j\in \{1,\dots,n\} \}$. If the variable $x_{i,j}$ is assigned to true it means that the vertex $v_i$ is in position $j$ in the path. We would like to find an assignment of these variables that satisfies the following clauses:
 
 
 \begin{enumerate}
-\item Each vertex must appear at least once in the path, and only one. Thus:
-  $$\mathcal{C}( \{x_{i,j} : j \in 1,...,n \}) \qquad i \in 1,...,n.$$
+\item Each vertex must appear at least once in the path, and only once. Thus:
+  $$\mathcal{C}( \{x_{i,j} : j \in \{1,\dots,n\} \}) \qquad \forall i \in \{1,\dots,n\}.$$
 
-\item Every position in the path must has an associated vertex, and only one:
-  $$\mathcal{C}( \{x_{i,j} : i \in 1,...,n \}) \qquad j \in 1,...,n.$$
-\item Two consecutive vertices have to be adjacent:
-  $$(\neg x_{i,j} \vee \neg x_{i+1,k})\qquad \forall (k,j) \not \in E, i \in 1,...,n-1.$$
+\item Every position in the path must have an associated vertex, and only one:
+  $$\mathcal{C}( \{x_{i,j} : i \in \{1,\dots,n\} \}) \qquad \forall j \in \{1,\dots,n\}.$$
+\item Two consecutive vertices in the path have to be adjacent:
+  $$(\neg x_{u,j} \vee \neg x_{v,j+1})\qquad \forall (u,v) \notin E,\; \forall j \in \{1,\dots,n-1\}.$$
 \item Should a cycle be wanted, we add:
-  $$(\neg x_{1,j} \vee \neg x_{n,k})\qquad \forall (k,j) \not \in E.$$
+  $$(\neg x_{u,1} \vee \neg x_{v,n})\qquad \forall (u,v) \notin E.$$
 \end{enumerate}
 
-This is a correct reduction, i.e., that an assignment that can satisfy these clauses exists if, and only if, the graph $G$ has a Hamiltonian graph. If such an assignment exists we can make a Hamiltonian cycle with the variables assigned to 1. On the other hand if such cycle exists an assignment that assign to 1 the variable $x_{i,j}$ given that the vertex $v_i$ is in position $j$ in the path would satisfy all the clauses. 
+This is a correct reduction, i.e., an assignment that satisfies these clauses exists if and only if the graph $G$ has a Hamiltonian path (or cycle when clause 4 is included). If such an assignment exists we can reconstruct a Hamiltonian path/cycle from the variables assigned to $1$. On the other hand, if such a path/cycle exists, the assignment that sets $x_{i,j}=1$ iff vertex $v_i$ is in position $j$ satisfies all the clauses. 
 
 \subsubsection{The optimization trick}
 
-The next problems that we consider have a characteristic in common: they are optimization problem with an associated NP-Complete decision problem. That is, we have a decision problem that, given a graph $G$ and a number $k$, check whether a condition is satisfied, and an associated minimizing (resp. maximizing) problem that consists of looking for the least (resp. greatest) $k$ where the conditions are satisfied for $G$. For the rest of the discussion we consider that we can solve the decision problem in $O(f(n))$ for some $f\in \mathbb{N}^\mathbb{N}$. \\
+The next problems that we consider have a characteristic in common: they are optimization problems with an associated NP-Complete decision problem. That is, we have a decision problem that, given a graph $G$ and a number $k$, checks whether a condition is satisfied, and an associated minimizing (resp. maximizing) problem that consists of looking for the least (resp. greatest) $k$ where the condition is satisfied for $G$. For the rest of the discussion we consider that we can solve the decision problem in $O(f(n))$ for some $f\in \mathbb{N}^\mathbb{N}$. \\
 
-The naive approach is straight forward: trying iteratively for every $k$ increasingly (resp. decreasingly) until that one satisfy the condition, therefore finding the minimum (resp. maximum). As in all three problems it happens that $1\le k \le n$ therefore we can solve the function problem in $O(nf(n))$. \\
+The naive approach is straightforward: trying iteratively every $k$ increasingly (resp. decreasingly) until one satisfies the condition, thereby finding the minimum (resp. maximum). Since in all these problems $1\le k \le n$, we can solve the optimization problem in $O(n f(n))$. \\
 
-Nonetheless there is a somewhat common trick that consist of using one more property of these type of problem: if the conditions are satisfied for a number $k$ then they are satisfy for every $k' \ge k$. Therefore we can implement a binary search, therefore achieving a better efficiency $O(log(n)f(n))$.\\
+Nonetheless there is a common trick that uses monotonicity of these problems: if the condition is satisfied for a number $k$, then it is satisfied for every $k' \ge k$. Therefore we can implement a binary search, achieving $O(\log(n) f(n))$ calls to the decision procedure.\\
 
 
 \begin{algorithm}
-  \caption{Optimization trick for minimizing}\label{bt}
+  \caption{Optimization trick for minimizing}\label{alg:minimizing}
   \begin{algorithmic}[1]
     \State $G \gets$ a graph.
     \Procedure{\texttt{Minimizing}}{$G$}
-    \State old $\gets$ maximun value for $k$
-    \State new $\gets$ old / 2
-    \While{ old $\neq$ new}
-        \If{ \texttt{decision\_problem}($G$,new)}
-         \State   old $\gets$ new
-         \State   new $\gets$ new / 2
+    \State $\text{old} \gets$ maximum value for $k$
+    \State $\text{new} \gets \lfloor \text{old} / 2 \rfloor$
+    \While{$\text{old} \neq \text{new}$}
+        \If{\texttt{decision\_problem}($G$, $\text{new}$)}
+         \State $\text{old} \gets \text{new}$
+         \State $\text{new} \gets \lfloor \text{new} / 2 \rfloor$
          \Else
-         \State new $\gets$ (old - new) / 2
+         \State $\text{new} \gets \text{new} + \lceil (\text{old} - \text{new}) / 2 \rceil$
          \EndIf
     \EndWhile
-    \State \Return new
+    \State \Return $\text{new}$
+    \EndProcedure
   \end{algorithmic}
 \end{algorithm}
 
-This method allows us to study the decision problem, and having an slightly refined algorithm to solve the associated optimization problem. 
+This method allows us to study the decision problem and obtain a slightly refined algorithm to solve the associated optimization problem. (Maintaining an explicit lower bound on infeasible values ensures strict $O(\log n)$ calls; the simplified version above matches our implementation in \texttt{SATreduce}.)
 
 \subsubsection{Coloring}
 
-We now introduce one of the most active problems in graph theory: the graph coloring. In this text we have already consider graph coloring, defined in definition \ref{def:coloring}. In that context we focused on  trying to find a stable coloring in order to exploit symmetry in formulas, we now focus on \emph{proper colorings}.
+We now introduce one of the most active problems in graph theory: graph coloring. In this text we have already considered graph coloring, defined in Definition~\ref{def:coloring}. In that context we focused on trying to find a stable coloring in order to exploit symmetry in formulas; we now focus on \emph{proper colorings}.
 
 
 
 \begin{definition}
-  Let $G=(V,E)$ be a graph and let $\pi$ be a coloring of $G$. We say that $\pi$ is a \emph{proper coloring} of $G$ if not two adjacent vertices belong to the same color.  
+  Let $G=(V,E)$ be a graph and let $\pi$ be a coloring of $G$. We say that $\pi$ is a \emph{proper coloring} of $G$ if no two adjacent vertices belong to the same color.  
 \end{definition}
 
 \begin{definition}
-  The Graph Proper Coloring Language is the language $L\subset \text{GRAPH}\times \mathbb{N}$, such that for every $(G,k)\in L$ there exists a proper coloring $\pi$ of $G$ such that $|\pi| = k$.  
+  The Graph Proper Coloring Language is the language $L\subset \text{GRAPH}\times \mathbb{N}$ such that $(G,k)\in L$ iff there exists a proper coloring $\pi$ of $G$ using at most $k$ colors (i.e., $|\pi| \le k$).  
 \end{definition}
 
-The  Graph Proper Coloring Decision problem is a well-known NP-Complete problem. We will reduce this problem to SAT in order to make use of efficient solvers, nonetheless, we will first consider a minor generalization of the problem.
+The Graph Proper Coloring decision problem is a well-known NP-Complete problem. We will reduce this problem to SAT in order to make use of efficient solvers; nonetheless, we will first consider a minor generalization of the problem.
 
 \begin{definition}
   We define the chromatic number function $\chi:\text{GRAPH}\to \mathbb{N}$ as follows:
-  $$ \chi(G) = \min\{|\pi|: \pi \text{ is a proper coloring of } G\} \qquad \forevery G \in \text{GRAPH}$$. 
+  $$ \chi(G) = \min\{|\pi|: \pi \text{ is a proper coloring of } G\} \qquad \forall G \in \text{GRAPH}.$$
 \end{definition}
 
-We get an associated function problem by considering the relation $R \subset \text{GRAPH}\times \mathbb{N}$ such that $R = \{(G,\chi(G)): \forevery G \in \text{GRAPH}.\}$. This problem is NP-Hard, as a simple result of the following remark.
+We get an associated function problem by considering the relation $R \subset \text{GRAPH}\times \mathbb{N}$ such that $R = \{(G,\chi(G)): \forall G \in \text{GRAPH}\}$. This problem is NP-Hard, as a simple result of the following remark.
 
 \begin{remark}\label{remark:proper}
-  Let $L$ be  The Graph Proper Coloring Language. If $(G,k) \in L$ we have that $(G,k')\in L$ for every $k'\ge k$.
+  Let $L$ be the Graph Proper Coloring Language. If $(G,k) \in L$, we have that $(G,k')\in L$ for every $k'\ge k$.
 \end{remark}
 
-Therefore being able to solve this problem is enough to be able to solve the coloring problem. This remark also allow us to use the optimization trick for minimizing, if we find a upper bound for $k$. This upper bound  is the number of vertices, as every discrete coloring is a proper coloring. Let us therefore solve the decision problem and we will solve both problem described in this subsection as a consequence.\\
+Therefore being able to solve this problem is enough to be able to solve the coloring decision problem. This remark also allows us to use the optimization trick for minimizing once we find an upper bound for $k$. This upper bound is the number of vertices, as every discrete coloring is a proper coloring. Let us therefore solve the decision problem and we will solve both problems described in this subsection as a consequence.\\
 
-Let $G=(V=\{ v_1,...,v_n\},E= \{e_1,...,e_m\})$ be a graph and let $k\in \mathbb{N}$. To reduce it to a SAT problem, we will first define the variables $\{x_{i,j} : 1\le i \le n,  1 \le j \le k\}$. If the variable $x_{i,j}$ is assigned to true, it would means that the vertex $v_i$ is in the color $j$. We would like to find a assignment of these variables that satisfy the following clauses.
+Let $G=(V=\{ v_1,\dots,v_n\},E= \{e_1,\dots,e_m\})$ be a graph and let $k\in \mathbb{N}$. To reduce it to a SAT problem, we first define the variables $\{x_{i,j} : 1\le i \le n,\; 1 \le j \le k\}$. If the variable $x_{i,j}$ is assigned to true, it means that the vertex $v_i$ has color $j$. We would like to find an assignment of these variables that satisfies the following clauses:
 \begin{enumerate}
-\item Each vertex should have one and only one coloring. Thus, for every vertex $v_i$:
-  $$\mathcal{C}( \{x_{i,j} : j \in 1,...,k \}) \qquad \forall i \in 1,...,n.$$
+\item Each vertex should have one and only one color. Thus, for every vertex $v_i$:
+  $$\mathcal{C}( \{x_{i,j} : j \in \{1,\dots,k\} \}) \qquad \forall i \in \{1,\dots,n\}.$$
 \item No two adjacent vertices should have the same color:
-$$(\neg x_{i,j}, \neg x_{k,j}) \qquad \forall (i,k) \in E,\ \forall j \in 1,...,k.$$
+$$(\neg x_{u,j} \vee \neg x_{v,j}) \qquad \forall (u,v) \in E,\; \forall j \in \{1,\dots,k\}.$$
 \end{enumerate}
 
-This is a correct reduction. If there exists a satisfying assignment of the following clauses, thanks to 1, we can define a coloring of $G$ and thanks to 2, such coloring is a proper coloring. Reversely, should that coloring $V_j$ exists we can define a satisfying assignment $\alpha$ as:
+This is a correct reduction. If there exists a satisfying assignment of these clauses, thanks to 1 we can define a coloring of $G$, and thanks to 2 such a coloring is a proper coloring. Conversely, should a proper coloring $\{V_j\}_{j=1}^k$ exist, we can define a satisfying assignment $\alpha$ as:
 $$\alpha(x_{i,j}) = 1_{V_j} (v_i),$$
 
 where $1_{V_j}$ is the characteristic function of $V_j$.
 
 
-\subsubsection{Dominant subset}
+\subsubsection{Dominating Set}
 
-As in the previous subsection this problem is among the ones that consist on a NP-Complete decision problem with an associated NP-Hard minimizing problem. Dominant subseting is used in planification in order to ensure supply of areas using the minimum amount of resources. 
+As in the previous subsection, this problem consists of an NP-Complete decision problem with an associated NP-Hard minimizing problem. Dominating sets are used in planning in order to ensure coverage of areas using the minimum amount of resources. 
 
 \begin{definition}
-  Let $G=(V,E)$ be a graph and let $V' \subset V$. We say that $V$ is a \emph{dominant subset} of $G$ for every $v\in V$ there exists some $v'\in V' $ such that $(v,v')\in E$.
+  Let $G=(V,E)$ be a graph and let $V' \subset V$. We say that $V'$ is a \emph{dominating set} (or \emph{dominant subset}) of $G$ if for every $v\in V$, either $v \in V'$ or there exists some $v'\in V'$ such that $(v,v')\in E$.
 \end{definition}
 
 
 \begin{definition}
-  The Graph Dominant Subset Language is the language $L \subset \text{GRAPH} \times \mathbb{N}$, such that for every $( G, k ) \in L$ there exists a dominant subset $V'$  of $G$ such that $ |V'|= k$
+  The Graph Dominating Set Language is the language $L \subset \text{GRAPH} \times \mathbb{N}$ such that $( G, k ) \in L$ iff there exists a dominating set $V'$ of $G$ such that $|V'|\le k$.
 \end{definition}
 
-Therefore we have a decision problem. We define the associated minimizing problem of, for a given graph $G$, finding the least $k\in \mathbb{N}$ that satisfy the decision problem. As we can state that $k\le |V|$ and the remark \ref{remark:proper} holds for The Graph Dominant Subset Language  we can also use the optimization trick for minimizing in order to solve the associated minimizing problem, once we solve the decision problem. 
+Therefore we have a decision problem. We define the associated minimizing problem of, for a given graph $G$, finding the least $k\in \mathbb{N}$ that satisfies the decision problem. Since $k\le |V|$ and Remark~\ref{remark:proper} holds analogously for the Graph Dominating Set Language, we can also use the optimization trick for minimizing once we solve the decision problem. 
 
-Let $G=(V=\{ v_1,...,v_n\},E= \{e_1,...,e_m\})$ be a graph and let $k\in \mathbb{N}$. To reduce it to a SAT problem, we will first define the variables $\{x_{i} : 1\le i \le n\}$. If the variable $x_{i}$ is assigned to 1, it would means that the vertex $v_i$ is in $V'$. We would like to find a assignment of these variables that satisfy the following clauses.
+Let $G=(V=\{ v_1,\dots,v_n\},E= \{e_1,\dots,e_m\})$ be a graph and let $k\in \mathbb{N}$. To reduce it to a SAT problem, we first define the variables $\{x_{i} : 1\le i \le n\}$. If the variable $x_{i}$ is assigned to $1$, it means that the vertex $v_i$ is in $V'$. We would like to find an assignment of these variables that satisfies the following clauses:
 \begin{enumerate}
-\item At most $k$ vertex should be selected:
-  $$(\neg x_{i_j} : j\in 1,...,k +1 ) \qquad  i_j \in 1,...,n.$$
-\item All vertices should be accessible, therefore
-$$ ( x : (x,x_i)\in E ) \qquad i \in 1,...,n $$
+\item At most $k$ vertices should be selected (encoded in polynomial size via \texttt{CardEnc.atmost} in our implementation; conceptually equivalent to forbidding any $k+1$ vertices from all being selected):
+  $$\bigvee_{j=1}^{k+1} \neg x_{i_j} \qquad \forall\, 1 \le i_1 < i_2 < \dots < i_{k+1} \le n.$$
+\item All vertices should be dominated (either selected themselves or adjacent to a selected vertex):
+$$ \left(x_i \vee \bigvee_{(v_j, v_i)\in E} x_j\right) \qquad \forall i \in \{1,\dots,n\}.$$
 \end{enumerate}
 
 \subsection{Other problems approached}
 \subsubsection{QBF}
-We look on this problem for a series of reasons:
+We look at this problem for a series of reasons:
 \begin{itemize}
-\item We want to study a PSPACE-Complete problem in order to analysis it whole complexity, and to make some considerations about the feasibility of this class.
-\item We have commented about Gödel letter \cite{hartmanis1993godel}. The 'Gödel's dream' was of a QBF solver that run in linear time. A bit too ambitious, but nothing to reproach yourself with, given the youth of the branch at the time.
-\item The 23rd International Conference on Theory and Applications of Satisfiability Testing is on  3-10 July 2020. A workshop about the state of the art on QBF will be hold, and I was interested in trying to implement over this clean skeleton some of the improvements. \\
+\item We want to study a PSPACE-Complete problem in order to analyze its complexity, and to make some considerations about the feasibility of this class.
+\item We have commented on Gödel's letter \cite{hartmanis1993godel}. ``Gödel's dream'' was of a solver that ran in linear time. A bit too ambitious, but understandable given the youth of the field at the time.
+\item The 23rd International Conference on Theory and Applications of Satisfiability Testing is on 3--10 July 2020. A workshop about the state of the art on QBF will be held, and I was interested in trying to implement over this clean skeleton some of the improvements. \\
 \end{itemize}
 
-  At the moment of exposing this thesis the conference will be finishing, however I am very interested to see how it will be and to see what line or development are though of being optimal.
+  At the time of presenting this thesis the conference will be finishing; however, I am very interested to see how it goes and what lines of development are thought of as optimal.
 
 
-We implement a pretty simple QBF-solver that we have called \texttt{naive-solver}. We hope that it will serve as a basis for developing QBF-solvers over preexisting SAT-Solvers.\\
+We implement a simple QBF-solver in the class \texttt{NaiveQBF}. We hope that it will serve as a basis for developing QBF-solvers over preexisting SAT-solvers.\\
 
-The resolution is done by computing the formula as in \ref{def:QBF}. Therefore we have an algorithm of complexity $O(2^n)$ where $n$ is the number of variables.
+The resolution is done by evaluating the formula as in Definition~\ref{def:QBF}. Therefore we have an algorithm of complexity $O^*(2^n)$ where $n$ is the number of variables.
 
 \subsubsection{Closest string}
 
-This is the latest of the decision problems with an associaged minimization problem. it is named closest string problem. Our interest in this problem arises from our study of Hamming distance for the Local Search Procedure. 
+This is the last of the decision problems with an associated minimization problem. It is named the closest string problem. Our interest in this problem arises from our study of Hamming distance for the Local Search procedure. 
 
 We find that this is a simple, yet interesting problem relating codes and strings. Let us define the problem.
 
 \begin{definition}
-Let $m\in\mathbb{N}$ and $s_1,s_2\in \{0,1\}^m$ , we define the Hamming distance for Strings $d_\mathcal{S}$ as:
+Let $m\in\mathbb{N}$ and $s_1,s_2\in \{0,1\}^m$; we define the Hamming distance for strings $d_\mathcal{S}$ as:
 $$d_{\mathcal{S}} ( s_1,s_2 ) = |\{ i : s_1(i) \ne s_2(i)\}|,$$
 
 where $s_j(i)$ is the position $i$ of the string $s_j$. 
 \end{definition}
 
 \begin{definition}
-The Language of Closest string of length $m$ is the language $L\subset \left (\{0,1\}^m \right )^n \times \mathbb{N}$, such that, for every $((s_1,...,s_m), k)\in L$ there is an string $s' \in \{0,1\}^m$ such that $d_\mathcal{S}(s', s_j) <k $ for all $j \in 1,...,n$.  The string $s'$ is called a \emph{string} of distance $k$.
+The Language of Closest String of length $m$ is the language $L\subset \left (\{0,1\}^m \right )^n \times \mathbb{N}$ such that $((s_1,\dots,s_n), k)\in L$ iff there is a string $s' \in \{0,1\}^m$ such that $d_\mathcal{S}(s', s_j) \le k$ for all $j \in \{1,\dots,n\}$. The string $s'$ is called a \emph{closest string} of distance $k$.
 \end{definition}
 
-This problem is known to be NP-Complete\cite{lanctot2003distinguishing}. We reduce it to SAT. For this reduction we use some of the techniques developed in order to solve the Tseitin theorem \ref{the:Tseitin}. In particular we use the fact that:
+This problem is known to be NP-Complete \cite{lanctot2003distinguishing}. We reduce it to SAT. For this reduction we use some of the techniques developed in order to prove Tseitin's Theorem (Theorem~\ref{the:Tseitin}). In particular we use the fact that:
 
-\begin{equation} \label{aunnosehadormio}
+\begin{equation} \label{eq:triple_equal}
 \begin{split}
-    z \iff( x \iff y ) =& (x \lor  \neg y \lor z) \land (\neg x \lor y \lor \neg z) \land\\
-    &  (x \lor \neg y \lor \neg z) \land (x \lor y \lor z) = \mathcal{C'} (z,x,y)
+    z \iff (x \iff y) \;\equiv\; & (\neg x \lor \neg y \lor z) \land (\neg x \lor y \lor \neg z) \land\\
+    & (x \lor \neg y \lor \neg z) \land (x \lor y \lor z) =: \mathcal{C'}(z,x,y).
 \end{split}
 \end{equation}
 
 
-We would use this in order to gain more flexibility reducing the problem, without needing a GSAT solver.\\
+We use this in order to gain more flexibility reducing the problem, without needing a general-formula SAT solver.\\
 
-Lets define the reduction, Let $\{s_1,...,s_n\})$ be a set of strings of length $k \in \mathbb{N}$. We look for a string $s'$ that is at most at distance $k$. To reduce this to a SAT problem, we will first define the variables$ \{ x_{i,j} : 1 \le i \le m, 1 \le j \le n \}$, $\{y_i : 1 \le i \le m\}$ and $\{z_{i,j} : 1\le i \le m, 1 \le j \le n\}$. $x_{i,j}$ represents the value of the word $s_j$ at position $i$, and $y_j$ represent the value of $s'$ at position $j$. $z_j$ is an auxiliary variable that allow us to make a more elegant reduction. We would like to find a assignment of these variables that satisfy the following clauses.
+Let us define the reduction. Let $\{s_1,\dots,s_n\}$ be a set of binary strings of length $m \in \mathbb{N}$. We look for a string $s'$ that is at most at distance $k$ from every $s_j$. To reduce this to a SAT problem, we first define the variables $\{ x_{i,j} : 1 \le i \le m,\; 1 \le j \le n \}$, $\{y_i : 1 \le i \le m\}$ and $\{z_{i,j} : 1\le i \le m,\; 1 \le j \le n\}$. Here $x_{i,j}$ represents the value of the word $s_j$ at position $i$, and $y_i$ represents the value of $s'$ at position $i$. The auxiliary variable $z_{i,j}$ indicates whether $s_j$ and $s'$ agree at position $i$, allowing us to make a more elegant reduction. We would like to find an assignment of these variables that satisfies the following clauses:
 
 \begin{enumerate}
-\item $z_{i,j}$ is true if and only if $x_{i,j} = y_j$:
-  $$\mathcal{C'} (z_{i,j},x_{i,j},y_i)  \qquad i \in 1,...,m, j \in 1,...,n$$
-\item At most $z_{i,j}$ can be true for each $j$:
-    $$(\neg x_{i_j} : j\in 1,...,k +1 ) \qquad  i_j \in 1,...,n.$$
+\item $z_{i,j}$ is true if and only if $x_{i,j} = y_i$:
+  $$\mathcal{C'}(z_{i,j},x_{i,j},y_i) \qquad \forall i \in \{1,\dots,m\},\; \forall j \in \{1,\dots,n\}.$$
+\item At least $m-k$ of the variables $\{z_{1,j},\dots,z_{m,j}\}$ must be true (equivalently, at most $k$ mismatches) for each string $j \in \{1,\dots,n\}$ (encoded via \texttt{CardEnc.atleast} in our implementation; conceptually equivalent to requiring at least one match in every $(k+1)$-subset of positions):
+    $$\bigvee_{r=1}^{k+1} z_{i_r, j} \qquad \forall\, 1 \le i_1 < i_2 < \dots < i_{k+1} \le m,\; \forall j \in \{1,\dots,n\}.$$
 \end{enumerate}
 
-Note that, although we treat $x_{i,j}$ as variables, they are fixed constants, defined by the problem itself. It is easy to see that if such a satisfying assignment $\alpha$ exists therefore the string $<\alpha(y_i) : 1 \le i \le m>$ is a string of distance $k$. Conversely, if such an string $s$ exists, by assigning $\alpha(y_i) = s(i)$ and computing every value of $z_{i,j} $ we can find a satisfying assignment of the clauses.
+Note that, although we treat $x_{i,j}$ as variables, they are fixed constants defined by the problem itself (passed as solver assumptions in our implementation). It is easy to see that if such a satisfying assignment $\alpha$ exists, then the string $\langle \alpha(y_i) : 1 \le i \le m \rangle$ is a string at distance at most $k$ from all $s_j$. Conversely, if such a string $s$ exists, by assigning $\alpha(y_i) = s(i)$ and setting $z_{i,j} = 1 \iff s_j(i) = s(i)$ we obtain a satisfying assignment of the clauses.
 
 \section{Implementation}
 
-In this subsection, once we have proved the reduction in a constructive way, we proceed to program this in order to make these ideas usable.
+In this section, once we have proved the reductions in a constructive way, we proceed to program them in order to make these ideas usable.
 
 \subsubsection{Planning}
 
-We consider that we have to face three problems:
+We consider that we have to face four problems:
 \begin{itemize}
 \item Representation of the graph. We want to make an elegant yet useful representation of the graph. 
 \item Development of the reduction.
 \item Adapt the reduction to the solver.
-\item Prepare folder as a package in order to be importable and release it.
+\item Prepare the folder as a package in order to be importable and release it.
 \end{itemize}
 
 
 
 \subsubsection{Analysis and Design}
 
-We start with the design of the library. We divide the library in four different modules grouped by thematic. We can see the organization in figure \ref{fig:org}. Lets talk about each module.\\
+We start with the design of the library. We divide the library into four different modules grouped by theme. We can see the organization in Figure~\ref{fig:org}. Let us talk about each module.\\
 
 
 
 
 
 
-We start with the module graph. For that purpose we implement a graph class.  We choose the basic implementation from \cite{graphAdvanced}, that resembles the one done by Networkx. We like the fact that it uses a dictionary, an object that naturally represents a graph. We improve two major details:
+We start with the module \texttt{graph}. For that purpose we implement a graph class. We choose the basic implementation from \cite{graphAdvanced}, that resembles the one done by NetworkX. We like the fact that it uses a dictionary, an object that naturally represents a graph. We improve two major details:
   \begin{enumerate}
-  \item The original class uses a dictionary as a god-object on which resides all the work. As recommended in \cite{slatkin2019effective}, we choose to inherit directly from dict, in order to gain some strength in processing.
-  \item We consider a set to be better to represent the adjacent nodes, as the order that a list provides is useless and makes more difficult membership checking.
+  \item The original class uses a dictionary as a god-object on which resides all the work. As recommended in \cite{slatkin2019effective}, we choose to inherit directly from \texttt{dict}, in order to gain some strength in processing.
+  \item We consider a set to be better to represent the adjacent nodes, as the order that a list provides is useless and makes membership checking slower.
   \end{enumerate}
 
-  We implement the graph in a class \texttt{Graph}, that can be found in the file \texttt{graph.py}. We implement, among other functionalities that provide a good interface, the  methods:
+  We implement the graph in a class \texttt{Graph}, which can be found in the file \texttt{graph.py}. We implement, among other functionalities that provide a good interface, the methods:
   \begin{itemize}
   \item \texttt{find\_hamiltonian\_path}
-  \item \texttt{coloring}
-  \item \texttt{dominating\_subset}
+  \item \texttt{coloring} and \texttt{minimum\_coloring}
+  \item \texttt{dominating\_subset} and \texttt{minimum\_dominating\_subset}
   \end{itemize}
 
 
-  Let's now talk about the package utility. we implement two main functionalities:
+  Let us now talk about the module \texttt{utility}. We implement two main functionalities:
 
   \begin{enumerate}
 
-  \item The functions \texttt{xvar},\texttt{yvar}, \texttt{zvar} that provide an useful interface to define variables with an undefined number of variables. For that we use the \emph{multiple function parameters} syntax allowed in python. This functions should be used in conjunction with an \texttt{IDPool} object.
+  \item The functions \texttt{xvar}, \texttt{yvar}, \texttt{zvar} that provide a useful interface to define variables with an arbitrary number of indices. For that we use the \emph{multiple function parameters} syntax allowed in Python. These functions should be used in conjunction with an \texttt{IDPool} object.
     
-  \item We implement the \texttt{triple\_equal} function that is to be used in the closest string reduction.
+  \item We implement the \texttt{triple\_equal} function that is used in the closest string reduction.
   \end{enumerate}  
 \begin{figure}[h]
 \begin{center}
@@ -329,7 +330,7 @@ We start with the module graph. For that purpose we implement a graph class.  We
   edge from parent path={(\tikzparentnode.south) |- (\tikzchildnode.west)}]
   \node [selected]{\texttt{SATreduce}}
     child { node  {\texttt{graph}}
-      child { node [optional] {\texttt{hamiltonian\_path}}}
+      child { node [optional] {\texttt{find\_hamiltonian\_path}}}
       child { node [optional] {\texttt{minimum\_coloring}}}
       child { node [optional] {\texttt{minimum\_dominating\_subset}}}
     }
@@ -337,10 +338,10 @@ We start with the module graph. For that purpose we implement a graph class.  We
     child [missing] {}				
     child [missing] {}				
     child { node {\texttt{qbf}}
-      child { node [optional] {\texttt{naiveQBF}}}
+      child { node [optional] {\texttt{NaiveQBF}}}
     }
     child [missing] {}				
-    child { node {\texttt{string}}
+    child { node {\texttt{closest\_string}}
       child { node [optional] {\texttt{closest\_string}}}
     }
     child [missing] {}
@@ -353,7 +354,7 @@ We start with the module graph. For that purpose we implement a graph class.  We
 \end{figure}
 
 
-The last two modules include a single homonym function each, that implements the associated reduction. More information about the code can be found in the documentation of each function. 
+The \texttt{qbf} and \texttt{closest\_string} modules implement the corresponding reductions (\texttt{NaiveQBF}, \texttt{closest\_string}, and \texttt{minimum\_distance}). More information about the code can be found in the documentation of each function. 
 
 \newpage
 \subsubsection{Test}
