@@ -1,7 +1,7 @@
 
 \section{Special Cases Solvable in Polynomial Time}
 
-In this section we will discuss some cases of the SAT problem solvable in P. These cases are of interest because polynomial time is not achievable in all cases. Nonetheless, they only work with a subset of all possible formulas. They should be used whenever possible as no general polynomial-time algorithm is believed to exist, nor has its non-existence been proved. In general throughout the section we will follow \emph{The Satisfiability Problem: Algorithms and Analyses} \cite{schoning2013satisfiability}.
+In this section we will discuss some cases of the SAT problem solvable in P. These cases are of interest because polynomial time is not known to be achievable in general. Nonetheless, they only work with a subset of all possible formulas. They should be used whenever possible as no general polynomial-time algorithm is believed to exist, nor has its non-existence been proved. In general throughout the section we will follow \emph{The Satisfiability Problem: Algorithms and Analyses} \cite{schoning2013satisfiability}.
 
 \begin{definition}
   Let $F$ be a formula and let $\mathcal{C}$ be a tractable class of formulas (solvable in polynomial time). A subset $V \subset Var(F)$ is called a (strong) \emph{backdoor} with respect to $\mathcal{C}$ if $F\alpha \in \mathcal{C}$ for every assignment $\alpha$ that maps all variables in $V$.
@@ -14,7 +14,7 @@ A goal for a SAT-solver could be to find a backdoor of minimum size. DPLL tries 
 
 \subsection{Unit Propagation}
 
-Unit propagation is a simple concept that is worth standing out because it is commonplace. Given a CNF formula $F$, if there is a clause with only one literal then the value of the variable must be assigned accordingly to satisfy the clause, otherwise $F$ is unsatisfiable. This leads to the unit propagation concept. Whenever we have a unit clause $\{p\}$ we \emph{resolve} it and start working with $F[p=1]$, where $[p=1]$ is the assignment that maps the literal $p$ to $1$ (which may imply mapping the underlying variable to $0$ if $p$ is negated).\\
+Unit propagation is a simple concept that is worth highlighting because it is commonplace. Given a CNF formula $F$, if there is a clause with only one literal then the value of the variable must be assigned accordingly to satisfy the clause, otherwise $F$ is unsatisfiable. This leads to the unit propagation concept. Whenever we have a unit clause $\{p\}$ we \emph{resolve} it and start working with $F[p=1]$, where $[p=1]$ is the assignment that maps the literal $p$ to $1$ (which may imply mapping the underlying variable to $0$ if $p$ is negated).\\
 
 Also, unit propagation might result in a recursive process, as other unit clauses can appear. Unit propagation is a useful way to simplify a formula.\\ 
 
@@ -24,7 +24,7 @@ Also, unit propagation might result in a recursive process, as other unit clause
 
 
 \subsection{2SAT}
-It is already known that 3-SAT is equivalent to SAT. However, this is not the case for 2-SAT.
+It is already known that 3-SAT is equivalent to SAT. However, this is not the case for 2-SAT (unless P = NP).
 
 \begin{proposition}
   2SAT is in P.

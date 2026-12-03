@@ -5,7 +5,7 @@
 
 \section{Backtracking and DPLL Algorithms}
 \label{sec:dpll}
-In this section we will talk about algorithms that explore the space of possible assignments in order to find one that satisfies a given formula, or otherwise prove its non-existence. Onward whenever a formula is given, it would be a CNF formula.
+In this section we will talk about algorithms that explore the space of possible assignments in order to find one that satisfies a given formula, or otherwise prove its non-existence. From now on, every formula is assumed to be in CNF.
 
 \subsection{Backtracking}
 We  will start with the approach based on the simple and well-known backtracking algorithm.
@@ -27,7 +27,7 @@ We  will start with the approach based on the simple and well-known backtracking
 \end{algorithm}
 
 
-This algorithm describes a recursion with $O(2^n)$ complexity, with $n$ being the number of variables. It also lends itself to describing a plethora of approaches varying how we choose the variable $x$ in line 6. This algorithm will be an upper bound in complexity and a lower bound in simplicity for the rest of the algorithms in this section.
+This algorithm describes a recursion with $O(2^n)$ complexity, with $n$ being the number of variables. It also lends itself to describing a plethora of approaches varying how we choose the variable $x$ in line 4. This algorithm will be an upper bound in complexity and a lower bound in simplicity for the rest of the algorithms in this section.
 
 
 An easy modification can be done to improve its efficiency a little in the context of $k$-SAT. Choosing a clause of at most $k$ variables we can branch over its at most $2^k-1$ satisfying assignments. The recurrence for this algorithm is $T(n) \le (2^k-1) T(n-k)$, so it has an asymptotic upper bound $O(a^n)$ with $a = (2^k-1)^{\frac{1}{k}}<2$.
@@ -35,7 +35,7 @@ An easy modification can be done to improve its efficiency a little in the conte
 
 \subsection{Davis-Putnam-Logemann-Loveland (DPLL) algorithm}
 
-This algorithm is an improvement of the backtracking algorithm, still really simple and prone to multiple modifications and improvements. This algorithm was developed by Martin Davis and Hilary Putnam in 1960 while they were studying Hilbert's tenth problem. Nonetheless, the most widespread version is the improved algorithm developed by Martin Davis, George Logemann and Donald Loveland in 1962. 
+This algorithm is an improvement of the backtracking algorithm, still really simple and prone to multiple modifications and improvements. Its precursor, the Davis-Putnam procedure, was developed by Martin Davis and Hilary Putnam in 1960 as a computing procedure for quantification theory, that is, for automated theorem proving in first-order logic. Nonetheless, the most widespread version is the improved algorithm developed by Martin Davis, George Logemann and Donald Loveland in 1962. 
 
 \begin{algorithm}
   \caption{DPLL}\label{dpll}
@@ -61,7 +61,7 @@ This algorithm is an improvement of the backtracking algorithm, still really sim
 
 We can see three main differences:
 \begin{itemize}
-\item The algorithm tries to look for backdoors and simplifications in lines 6 and 8. Although only some of these techniques are present, and even some implementations skip the pure literal search, it is an improvement. Searching for autark assignments or renamings can also be a good idea.
+\item The algorithm tries to look for backdoors and simplifications in lines 5 and 6. Although only some of these techniques are present, and even some implementations skip the pure literal search, it is an improvement. Searching for autark assignments or renamings can also be a good idea.
 
 \item We can see that, although we present an algorithm for SAT, it can be adapted to FSAT by keeping a log of the calls to DPLL, and returning this log when satisfiability is ensured.
   
@@ -87,7 +87,7 @@ In \cite{gomes2009exploiting} differences in behavior between DPLL SAT-solvers a
 
 \subsection{Clause Learning}
 \label{sub:clauselearning}
-Despite not being an algorithm, clause learning is a rather useful technique in order to improve any search based algorithm (as DPLL variations).  The technique works adding clauses to ensure that once reached a contradiction it would not be reached again, that is, providing new clauses to the $CNF$ formula that, without being satisfied, the formula could not be satisfied. When we add those clauses we avoid the repetitions that led to the contradiction, bounding some branches in a problem specific manner. The technique that we introduce is the so called Conflict Driven Clause Learning(CDCL), as we focus on learning clauses after conflict arise. The content of this subsection is from \cite{tichy2006clause}. The information and definition on UIP is from \cite{zhang2001efficient} \\
+Despite not being an algorithm, clause learning is a rather useful technique in order to improve any search-based algorithm (such as DPLL variations). The technique works by adding clauses to ensure that once a contradiction is reached it will not be reached again, that is, by adding to the $CNF$ formula new clauses that are implied by it. When we add those clauses we avoid the repetitions that led to the contradiction, bounding some branches in a problem specific manner. The technique that we introduce is the so-called Conflict Driven Clause Learning (CDCL), as we focus on learning clauses after conflicts arise. The content of this subsection is from \cite{tichy2006clause}. The information and definition on UIP is from \cite{zhang2001efficient}. \\
 
 In the context of Clause Learning we have to think about an algorithm that works by iteratively expanding a partial assignment as is done in DPLL.
 
@@ -98,20 +98,20 @@ In order to add clarity to the explanation we will introduce some definitions: C
   A clause $C$ is a conflict clause of the formula $F$ if:
   \begin{itemize}
   \item $Var(C) \subset Var(F)$
-  \item Each variable in $Var(C)$ appear only once is the clause $C$.  
+  \item Each variable in $Var(C)$ appears only once in the clause $C$.  
   \item $C \not\in F$ and for every assignment $\alpha$ such that $C\alpha = 0$ it happens $F\alpha = 0$.
   \end{itemize}
 \end{definition}
 
 It is clear that the third condition of the definition is the one that adds meaning to it. Nonetheless the first two are important to bound the clauses that can be interesting. By adding conflict clauses more constraints are added to the formula, avoiding searching on assignments that will not satisfy the formula. The purpose of clause learning is to find conflict clauses. In order to do that we will build an implication graph and examine it when a conflict happens.\\
 
-A decision is made every time a variable is assigned and it is not part of a unit clause or a pure literal, i.e., each time we make a non-forced decision. These decisions nest, and the decision level refers to the nesting depth at which the literal $u$ was assigned to the value $a$.\\
+A decision is made every time a variable is assigned and it is not part of a unit clause or a pure literal, i.e., each time we make a non-forced decision. These decisions nest, and the decision level of a variable is the nesting depth at which it was assigned.\\
 
 The implication graph is the directed graph that has as nodes pairs consisting of a variable and a value assigned to that variable, and there is an edge from $(x,a_x)$ to $(y,a_y)$ if at some point assigning $x$ to $a_x$ forces $y$ to be assigned to $a_y$. The idea behind this graph is to keep a log of the decisions taken to expand the current partial assignment. Formally:
 
 
 \begin{definition}
-  Let $F$ be a CNF formula, $\{x_i : i \in \{1,\dots,n\}\} = Var(F)$, and $A=\{ a_i\in \{0,1\} : i\in \{1,\dots,n\}\}$. The associated implication graph $\mathcal{G}_{F,A}$ is defined inductively:
+  Let $F$ be a CNF formula, $\{x_i : i \in \{1,\dots,n\}\} = Var(F)$, and $A=(a_1,\dots,a_n)\in \{0,1\}^n$. The associated implication graph $\mathcal{G}_{F,A}$ is defined inductively:
   \begin{itemize}
   \item $\mathcal{G}_0$ is the empty graph, and $F_0 = F$.
   \item From $\mathcal{G}_{i-1}, F_{i-1}$ we define $\mathcal{G}_{i}, F_i$:
@@ -136,7 +136,7 @@ The implication graph is the directed graph that has as nodes pairs consisting o
  We will show a small example in order to clarify this definition.
 \begin{example} Suppose that we have 
 $F = \{(x_1\vee x_2 \vee x_3), ( x_1 \vee x_2), (\neg x_1 \vee \neg x_2), (\neg x_3 \vee \neg x_4), (x_4 \vee x_2 \vee \neg x_3) \}$. 
-We make a list $A=\{1,1,1,0\}$ of values associated to each variable. We start by adding the node $(x_1,1)$ to $\mathcal{G}_1$. \\
+We make a list $A=(1,1,1,0)$ of values associated to each variable. We start by adding the node $(x_1,1)$ to $\mathcal{G}_1$. \\
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
@@ -299,7 +299,7 @@ The local search procedure in the SAT context is the same as in other branches o
   Note that for every $y \in Var(\alpha) \setminus Var(\beta)$ we consider $\beta(y) = \upsilon$, and symmetrically for $y \in Var(\beta) \setminus Var(\alpha)$ we consider $\alpha(y) = \upsilon$.
 \end{definition}
 
-For every $\alpha$ we define its neighborhood as $D(\alpha,\delta) = \{\beta : d_\mathcal{H}(\alpha,\beta) \le \delta\}$. In order for this algorithm to work it is necessary that $\delta > 0$, and it is preferable that $\delta \ll |Var(\alpha) \cup Var(\beta)|$ to avoid degenerating into backtracking. The procedure determines whether or not there is a satisfying assignment for $F$ in $D(\alpha,\delta)$. It takes as input a CNF formula $F$, an assignment $\alpha$ and a positive integer $\delta$.
+For every $\alpha$ we define its neighborhood as $D(\alpha,\delta) = \{\beta : d_\mathcal{H}(\alpha,\beta) \le \delta\}$. In order for this algorithm to work it is necessary that $\delta > 0$, and it is preferable that $\delta \ll |Var(\alpha)|$ to avoid degenerating into backtracking. The procedure determines whether or not there is a satisfying assignment for $F$ in $D(\alpha,\delta)$. It takes as input a CNF formula $F$, an assignment $\alpha$ and a positive integer $\delta$.
 
 \begin{algorithm}
   \caption{Local Search \cite{schoning2013satisfiability}}\label{ds}
@@ -320,7 +320,7 @@ For every $\alpha$ we define its neighborhood as $D(\alpha,\delta) = \{\beta : d
 \end{algorithm}
 
 
-For 3-SAT the running time is $O(m 3^\delta)$ where $m$ is the number of clauses. This technique is useful on formulas with a high density of satisfying assignments. Nonetheless, so far this is an incomplete algorithm. The strategy to achieve completeness is the following. Let $F$ be a CNF formula with $Var(F)=\{x_1,\dots,x_n\}$ and consider $\delta = n//2+n\%2$ (where $//$ is integer division and $\%$ is the modulo), and $\alpha_a = \{x_1 \to a,\dots,x_n\to a\}$. Then by running \texttt{LS}($F,\alpha_0,\delta$) and \texttt{LS}($F,\alpha_1,\delta)$ we obtain a complete algorithm. The asymptotic complexity for this algorithm is $O^*(3^{n/2}) \approx O^*(2^{0.793n})$. Note that in this context we only work with two-valued assignments, as we are not dealing with partial assignments.\\
+For 3-SAT the running time is $O(m 3^\delta)$ where $m$ is the number of clauses. This technique is useful on formulas with a high density of satisfying assignments. Nonetheless, so far this is an incomplete algorithm. The strategy to achieve completeness is the following. Let $F$ be a CNF formula with $Var(F)=\{x_1,\dots,x_n\}$ and consider $\delta = \lceil n/2 \rceil$, and $\alpha_a = \{x_1 \to a,\dots,x_n\to a\}$. Then by running \texttt{LS}($F,\alpha_0,\delta$) and \texttt{LS}($F,\alpha_1,\delta)$ we obtain a complete algorithm. The asymptotic complexity for this algorithm is $O^*(3^{n/2}) \approx O^*(2^{0.793n})$. Note that in this context we only work with two-valued assignments, as we are not dealing with partial assignments.\\
 
 \begin{algorithm}
   \caption{Complete Local Search}\label{cls}
@@ -330,9 +330,9 @@ For 3-SAT the running time is $O(m 3^\delta)$ where $m$ is the number of clauses
     \State $\alpha_0 \gets \{x_i \to 0 : 1 \le i \le n\}$
     \State $\alpha_1 \gets \{x_i \to 1 : 1 \le i \le n\}$
     \State
-    \If{\texttt{LS}($F$, $\alpha_0$, $n//2 + n\%2$) = Satisfiable} \Return Satisfiable 
+    \If{\texttt{LS}($F$, $\alpha_0$, $\lceil n/2 \rceil$) = Satisfiable} \Return Satisfiable 
     \EndIf
-    \State \Return \texttt{LS}($F$, $\alpha_1$, $n//2 + n\%2$)
+    \State \Return \texttt{LS}($F$, $\alpha_1$, $\lceil n/2 \rceil$)
 	\EndProcedure
 \end{algorithmic}
 \end{algorithm}
@@ -349,7 +349,7 @@ There is a natural way to generalize the idea of exploring all the space of assi
 We can note that the only important thing about $X$ in a covering code is the number of variables that it has. Therefore a covering code $(A,\delta)$ for $X=\{x_1,\dots,x_n\}$ is also, after a renaming, a covering code for $Y=\{y_1,\dots,y_n\}$, so we can consider that $A$ is a \emph{covering code of length} $n$. When no details about the set of variables are given other than its length $n$, we assume it is a covering code over the set $X = \{x_1,\dots,x_n\}$.\\
 
 
-For the next lemma we introduce \emph{Shannon's binary entropy function}, which will be useful when dealing with binomial coefficients. The information needed is provided in Chapter 1 of \cite{mackay2003information} and the Appendix on binomial coefficients of \cite{schoning2013satisfiability}. Claude Shannon was a mathematician and electronic engineer, known as the father of Information Theory. 
+For the next lemma we introduce \emph{Shannon's binary entropy function}, which will be useful when dealing with binomial coefficients. The information needed is provided in Chapter 1 of \cite{mackay2003information} and the Appendix on binomial coefficients of \cite{schoning2013satisfiability}. Claude Shannon was a mathematician and electrical engineer, known as the father of Information Theory. 
 
 \begin{definition}
   We define \emph{Shannon's binary entropy function} as $\mathfrak{h}:(0,1)\to \mathbb{R}$ such that:
@@ -390,7 +390,7 @@ For the proof of 1. and 2. we refer to the Appendix on binomial coefficients in 
   & =^{1.}  \sum_{\alpha_0\in A_{X} } \prod_{\alpha \in A} \left ( 1- \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n} \right )\\
   & =^{2.}  2^n \left ( 1- \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n} \right )^t\\
   & \le^{3.}  2^n  e^{-t \frac{\sum_{j=0}^{\lfloor \delta n \rfloor} {n\choose j}}{2^n}}\\
-  & =^{4.}  \left (\frac{2}{e}\right )^n  \xrightarrow[n\to \infty]{} 0, 
+  & \le^{4.}  \left (\frac{2}{e}\right )^n  \xrightarrow[n\to \infty]{} 0, 
 \end{split}
 \end{equation}
 
@@ -448,19 +448,19 @@ In fact what makes this algorithm relevant is that it performs differently from 
   
 \subsection{GRASP }
 \label{sub:grasp}
-We present now one of the most cited algorithms.  GRASP(Generic seaRch Algorithm for the Satisfiability Problem) was introduced by Marques-Silva and Sakallah\cite{marques1999grasp} that works on CNF formulas. It is based on clause learning techniques, and unit propagation. It divides the search process in four parts:
+We present now one of the most cited algorithms.  GRASP (Generic seaRch Algorithm for the Satisfiability Problem), which works on CNF formulas, was introduced by Marques-Silva and Sakallah \cite{marques1999grasp}. It is based on clause learning techniques and unit propagation. It divides the search process into four parts:
 
 \begin{enumerate}
-\item \texttt{Decide}: Chooses a decision assignment at each stage of the search process. Based of experimental results it uses the heuristic DLIS.
-\item \texttt{Deduce}: Which implement a recursive unit propagation as done before.
-\item \texttt{Diagnose}: Which implement a clause learning procedure.
-\item \texttt{Erase}: Which delete assignments implied by the last decision.
+\item \texttt{Decide}: Chooses a decision assignment at each stage of the search process. Based on experimental results it uses the heuristic DLIS.
+\item \texttt{Deduce}: Implements a recursive unit propagation as done before.
+\item \texttt{Diagnose}: Implements a clause learning procedure.
+\item \texttt{Erase}: Deletes assignments implied by the last decision.
 \end{enumerate}
 
 
-The method \texttt{Erase} is needed as the assignment is considered a global variable. The way that the algorithm work is that each time, either a new conflict clause is added to the formula, and therefore we \texttt{Erase} our last assignment to explore other options, or we find an assignment that satisfy the formula.\\
+The method \texttt{Erase} is needed as the assignment is considered a global variable. The way that the algorithm works is that each time, either a new conflict clause is added to the formula, and therefore we \texttt{Erase} our last assignment to explore other options, or we find an assignment that satisfies the formula.\\
 
-GRASP is important as it popularized the Clause Learning, and introduced non-chronological backtrack as a standard.
+GRASP is important as it popularized clause learning and established non-chronological backtracking as a standard.
 
 % \begin{algorithm}
 %   \caption{GRASP}\label{bt}

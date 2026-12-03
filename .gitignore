@@ -104,3 +104,6 @@ Desktop.ini
 
 # --- Project ---
 lecturas/*
+
+# Agent coordination file
+AGENT_COMMS.md

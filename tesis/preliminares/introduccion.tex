@@ -7,7 +7,7 @@
 \chapter{Introduction}
 Some 2300 years ago, in Greece, the field of logic was discovered when people started asking themselves about syllogisms. From that point on, the problem of satisfiability has been a central part of the science. From my point of view, it is one of the most natural problems anyone could be asked: satisfiability is the study of what can be true under some free conditions. In particular, we focus on the satisfiability problem of propositional logic, that is, the study of whether a formula using disjunction, conjunction and negation is satisfiable.\\
 
-It was not until the 20th century that this problem became something more than a philosophical question. The correct foundation has been laid by Boole and Lindenbaum. The mathematicians were moving from an understanding of science based on not-always-evident arguments to an axiomatized foundation. This shift in perspective became more intense when Hilbert gave some homework for the mathematical community at the beginning of the century. In particular, we are interested in Hilbert's second problem:
+It was not until the 20th century that this problem became something more than a philosophical question. The correct foundation had been laid by Boole and Lindenbaum. The mathematicians were moving from an understanding of science based on not-always-evident arguments to an axiomatized foundation. This shift in perspective became more intense when Hilbert gave some homework for the mathematical community at the beginning of the century. In particular, we are interested in Hilbert's second problem:
 
 
 \begin{quoting}
@@ -16,12 +16,12 @@ Prove that the axioms of arithmetic are consistent.
 
 This interest in logic, as the tool that proves (at last) mathematics to be perfectly formal, was paired with the development of one of the most influential revolutions of the last century: computation.\\
 
-As the mid-century approached, while Gödel's second incompleteness theorem dealt a major blow to the faith in axiomatism, different theories were proposed with the aim of creating a thinking machine. It was Turing who finally got the right idea first (I don't know whether Charles Babbage would agree with this statement). With the thinking/computing machine in place, it happened that this branch of the science was absorbed by mathematics, as every formal science that is incipient enough. The idea of getting an automatic demonstrator based on axioms hovered in the community.\\
+As the mid-century approached, while Gödel's second incompleteness theorem dealt a major blow to the faith in axiomatism, different theories were proposed with the aim of creating a thinking machine. It was Turing who finally got the right idea first (I don't know whether Charles Babbage would agree with this statement). With the thinking/computing machine in place, it happened that this branch of the science was absorbed by mathematics, as every formal science that is incipient enough. The idea of getting an automatic theorem prover based on axioms hovered in the community.\\
 
 
-Mathematicians wanted a theorem solver, and they dreamed about automating deduction for first-order logic formulas. While general first-order logic validity turned out to be undecidable (Church and Turing, 1936), even deciding whether a formula has a bounded-length proof ran into a fundamental complexity barrier: the P vs NP problem.\\
+Mathematicians wanted a theorem prover, and they dreamed about automating deduction for first-order logic formulas. While general first-order logic validity turned out to be undecidable (Church and Turing, 1936), even deciding whether a formula has a bounded-length proof ran into a fundamental complexity barrier: the P vs NP problem.\\
 
-The next big step forward was made in 1971 by Stephen Cook, as he proved that the SAT problem even in propositional logic was at least as difficult to solve as any other problem in NP, therefore providing a simplification from NP $\subset^?$ P to SAT $\in^?$ P. This theorem moved the emphasis in SAT from having a supportive role in the play of logic to being the main character of its own story.\\
+The next big step forward was made in 1971 by Stephen Cook, as he proved that the SAT problem even in propositional logic was at least as difficult to solve as any other problem in NP, therefore providing a reduction from NP $\subset^?$ P to SAT $\in^?$ P. This theorem moved the emphasis in SAT from having a supportive role in the play of logic to being the main character of its own story.\\
 
 As the century ended, the new agenda for mathematicians was not determined by a mathematician. Instead, mathematicians were asked by the Clay Mathematics Institute to solve the Millennium Problems, and one of them, as many already know, is whether NP $\subset^?$ P, that is, whether SAT $\in^?$ P. To this day no one truly knows the answer, but everybody suspects that it is negative. \\
 
@@ -41,7 +41,7 @@ The first part, encompassed by chapters 1 to 3, is more theoretical and introduc
 The second part, chapters 4 to 6, describes the most relevant algorithms, mainly in terms of asymptotic complexity. In the third part, chapter 7, we develop a library that allows us to elegantly solve some relevant NP-Complete problems, making use of cutting-edge solvers.\\
 
 
-The main sources of this document were \cite{schoning2013satisfiability},\cite{marek2009introduction},\cite{arora2009computational} and \cite{imms-sat18}. The sources for each section and chapter are referenced within the text.
+The main sources of this document were \cite{schoning2013satisfiability}, \cite{marek2009introduction}, \cite{arora2009computational} and \cite{imms-sat18}. The sources for each section and chapter are referenced within the text.
 
 \section*{Main goals and results achieved}
 The initial goals of this thesis were:

@@ -10,7 +10,7 @@ The first one that we will consider is the Paturi-Pudlák-Zane (PPZ) algorithm \
 
 \subsection{Paturi-Pudlák-Zane}
 \label{subsec:PPZ}
-In this subsection we will present the PPZ algorithm and in the next subsection its improved version PPSZ. The information presented here follows the discussion in \cite{paturi2005improved}. The difference between PPZ and PPSZ is some added preprocessing. At the time of release, PPSZ was the asymptotically fastest algorithm for $k$-SAT with $k \ge 4$, only improved in $3$-SAT by Schöning's random walk algorithm and its improved version by Hofmeister et al., because the PPSZ authors were initially only able to prove their bound for Unique-$k$-SAT, though it was conjectured to hold in general. Eventually, it was proved 9 years later by Hertli \cite{hertli20143} that the bounds hold in general. \\
+In this subsection we will present the PPZ algorithm and in the next subsection its improved version PPSZ. The information presented here follows the discussion in \cite{paturi2005improved}. The difference between PPZ and PPSZ is some added preprocessing. At the time of release, PPSZ was the asymptotically fastest algorithm for $k$-SAT with $k \ge 4$, only improved in $3$-SAT by Schöning's random walk algorithm and its improved version by Hofmeister et al., because the PPSZ authors were initially only able to prove their bound for Unique-$k$-SAT, though it was conjectured to hold in general. Eventually, Hertli \cite{hertli20143} proved in 2011, 13 years after the conference version of PPSZ, that the bounds hold in general. \\
 
 
 To define the algorithms, we first define some subroutines. The first of them takes a CNF formula $F$, an assignment $\alpha$ and a permutation $\pi$, and returns another assignment $u$. Note that in lines 6 and 8 of the procedure \texttt{Modify} (Algorithm~\ref{alg:modify}) we are only checking whether or not we can unit-propagate the variable $x_{\pi(i)}$. The algorithm \texttt{Search} (Algorithm~\ref{search}) is obtained by running \texttt{Modify} on many pairs $(\alpha, \pi)$ where $\alpha$ is a random assignment and $\pi$ a random permutation.\\ 
@@ -108,6 +108,8 @@ Putting it all together we have:
 \end{lemma}
 
 
+A satisfying assignment $z$ of $F$ is \emph{isolated} if no assignment at Hamming distance $1$ from $z$ satisfies $F$. In that case, for every variable $v$, flipping $v$ in $z$ falsifies some clause, which is therefore critical for $(v,z,F)$ (defined above).
+
 \begin{theorem}
   Let $F$ be a $k$-CNF formula. If $F$ is satisfiable by an isolated assignment, $\tau(F) \ge 2^{-(1-\frac{1}{k})n}$, where $n$ is the number of variables.
 \end{theorem}
@@ -190,13 +192,13 @@ $$ \mu_k = \sum_{j=1}^\infty \frac{1}{j \left (j + \frac{1}{k-1}\right )},$$
 
   By ``sufficiently slowly'' the theorem means that $s(n) = o(\log n)$ (for example). Also the term $o(n)$ can be made arbitrarily small.
 
-\section{Schöning WalkSAT algorithm}
+\section{Schöning's random walk algorithm}
 
-  In this section we consider Schöning's WalkSAT algorithm, introduced in 1999 \cite{schoning1999probabilistic}. At the time of publication it provided the best complexity for 3-SAT, achieving $O^*((4/3)^{n})$, and it remained so until Hertli's result. It is also one of the simplest algorithms. The information presented here follows the discussion in the original paper \cite{schoning1999probabilistic} as well as the book \cite{schoning2013satisfiability}, also by Schöning himself. Without further ado, we present the algorithm.\\
+  In this section we consider Schöning's random walk algorithm (not to be confused with the WalkSAT heuristic of Selman, Kautz and Cohen), introduced in 1999 \cite{schoning1999probabilistic}. At the time of publication it provided the best complexity for 3-SAT, achieving $O^*((4/3)^{n})$; it was later improved by Hofmeister et al., by Iwama and Tamaki, and others, and eventually by Hertli's analysis of PPSZ. It is also one of the simplest algorithms. The information presented here follows the discussion in the original paper \cite{schoning1999probabilistic} as well as the book \cite{schoning2013satisfiability}, also by Schöning himself. Without further ado, we present the algorithm.\\
   
 
   \begin{algorithm}
-    \caption{WalkSAT algorithm}\label{alg:ws}
+    \caption{Schöning's random walk algorithm}\label{alg:ws}
     \begin{algorithmic}[1]
       \Procedure{\texttt{Random-LS}}{$F$, $\alpha$, $t$}
       \For{$i \in \{1,\dots,t\}$ }
@@ -209,7 +211,7 @@ $$ \mu_k = \sum_{j=1}^\infty \frac{1}{j \left (j + \frac{1}{k-1}\right )},$$
       \State \Return Unsatisfiable 
       \EndProcedure
       
-      \Procedure{\texttt{WalkSAT}}{$F, r$}
+      \Procedure{\texttt{RandomWalk}}{$F, r$}
       \State $n \gets |Var(F)|$
       \For{$i \in \{1,\dots,r\}$}   
       \State $\alpha \gets $ random two-valued assignment on $Var(F)$
@@ -225,11 +227,11 @@ $$ \mu_k = \sum_{j=1}^\infty \frac{1}{j \left (j + \frac{1}{k-1}\right )},$$
   Note that we perform a random walk of $3n$ steps (as in the original paper; tighter analyses show that even $n$ steps suffice for the same asymptotic bound, which does not change the $O^*$ complexity but makes a practical difference). \\
 
   \begin{theorem}
-    \texttt{WalkSAT} is a correct probabilistic algorithm for $k$-SAT ($k \ge 3$). The algorithm runs in $O^*\left(\left(2 \left(1 - \frac{1}{k}\right)\right)^n\right)$ time.
+    \texttt{RandomWalk} is a correct probabilistic algorithm for $k$-SAT ($k \ge 3$). The algorithm runs in $O^*\left(\left(2 \left(1 - \frac{1}{k}\right)\right)^n\right)$ time.
   \end{theorem}
 
   \begin{proof}
-    Let us analyze this algorithm for a $k$-CNF formula $F$. As previously explained, to prove that this is a correct probabilistic algorithm, we have to prove that it has a bounded one-sided error. It is clear that if no satisfying assignment exists, \texttt{WalkSAT} always returns the correct result, so the proof focuses on bounding the probability of not finding a satisfying assignment when $F$ is satisfiable.\\
+    Let us analyze this algorithm for a $k$-CNF formula $F$. As previously explained, to prove that this is a correct probabilistic algorithm, we have to prove that it has a bounded one-sided error. It is clear that if no satisfying assignment exists, \texttt{RandomWalk} always returns the correct result, so the proof focuses on bounding the probability of not finding a satisfying assignment when $F$ is satisfiable.\\
 
 
     Suppose that $F$ is satisfiable, and let $\alpha_0$ be a satisfying assignment. Let $n=|Var(F)|$. We analyze the probability that $\alpha_0$ is reached within $3n$ iterations of \texttt{Random-LS}. To do this, we bound the process from below by a Markov chain $(X_j)$ on the state space $\{0,\dots,n\}$ representing the Hamming distance $d_\mathcal{H}(\alpha, \alpha_0)$ after $j$ steps of the loop, with $0$ as an absorbing state.\\
@@ -297,7 +299,7 @@ Summing over all initial distances $j \in \{0,\dots,n\}$, the probability $p$ th
   \end{split}
 \end{equation}
 
-Now that we have lower-bounded the probability $p = \Omega\left(n^{-c_0}\left(2\left(1-\frac{1}{k}\right)\right)^{-n}\right)$ that \texttt{Random-LS} finds a satisfying assignment, setting $r = c \cdot p^{-1} = O^*\left(\left(2\left(1-\frac{1}{k}\right)\right)^n\right)$ makes the probability that \texttt{WalkSAT} fails to find a satisfying assignment at most:
+Now that we have lower-bounded the probability $p = \Omega\left(n^{-c_0}\left(2\left(1-\frac{1}{k}\right)\right)^{-n}\right)$ that \texttt{Random-LS} finds a satisfying assignment, setting $r = c \cdot p^{-1} = O^*\left(\left(2\left(1-\frac{1}{k}\right)\right)^n\right)$ makes the probability that \texttt{RandomWalk} fails to find a satisfying assignment at most:
 
 $$ \left( 1 - p \right)^{c / p} \le e^{-c},$$
 
@@ -310,7 +312,7 @@ This algorithm was fully derandomized \cite{moser2011full}.
 
 \section{Summary of introduced algorithms}
 
-As a last section of this part we will summarize all SAT solvers explained and classify them. Note that restricted algorithms are considered to be complete for their restricted class of formulas, and the exponential complexities listed for MS, Local Search, PPZ, PPSZ(H), and WalkSAT are for $3$-SAT.
+As a last section of this part we will summarize all SAT solvers explained and classify them. Note that restricted algorithms are considered to be complete for their restricted class of formulas, and the exponential complexities listed for MS, Local Search, PPZ, PPSZ(H), and Schöning's algorithm are for $3$-SAT. The linear running times listed for 2-SAT and Horn-SAT$^{\dagger}$ are achieved by refined versions (Aspvall--Plass--Tarjan and Dowling--Gallier respectively); the simpler algorithms presented here run in quadratic time.
 
 
 
@@ -319,17 +321,17 @@ As a last section of this part we will summarize all SAT solvers explained and c
     \begin{tabular}{|l|l|l|l|l|}
       \hline
       Name & Restricted & Complete & Constructive & Complexity \\ \hline\hline
-      Lovász & Yes & Yes & No & --- \\
-      Constructive Lovász & Yes & Yes & Yes & $O(|F|)^*$ (exp.)\\
-      2-SAT & Yes & Yes & Yes & $O(|F|)$\\
-      Horn-SAT & Yes & Yes & Yes & $O(|F|)$\\\hline\hline
+      Lovász & Yes & --- & No & --- \\
+      Constructive Lovász & Yes & Yes & Yes & $O(|F|)$ expected\\
+      2-SAT & Yes & Yes & Yes & $O(|F|)^{\dagger}$\\
+      Horn-SAT & Yes & Yes & Yes & $O(|F|)^{\dagger}$\\\hline\hline
       Backtrack & No & Yes & Yes & $O^*(2^n)$\\
       DPLL & No & Yes & Yes & $O^*(2^n)$\\
       MS (3-SAT) & No & Yes & Yes & $O^*\left(1.618^n\right)$\\
       Local Search (3-SAT) & No & Yes & Yes & $O^*(1.5^n)$\\\hline\hline
       PPZ (3-SAT) & No & No & Yes & $O^*(1.587^n)$\\
       PPSZ(H) (3-SAT) & No & No & Yes & $O^*(1.308^n)$\\
-      WalkSAT (3-SAT) & No & No & Yes & $O^*(1.334^n)$\\
+      Schöning (3-SAT) & No & No & Yes & $O^*(1.334^n)$\\
       \hline
 
     \end{tabular}
@@ -338,7 +340,7 @@ As a last section of this part we will summarize all SAT solvers explained and c
 \end{table}
 
 
-We have gone through the main algorithms in terms of their theoretical relevance. We would like to make a mention of Stålmarck's algorithm. This algorithm, instead of trying to solve the SAT problem, focuses on the resolution of the TAUT analog. This algorithm has had great importance since its discovery and is said to be very well adapted to formulas arising from real-world situations. However, our mainly theoretical point of view has made us prefer to present other algorithms. 
+We have gone through the main algorithms in terms of their theoretical relevance. We would like to mention Stålmarck's algorithm. This algorithm, instead of trying to solve the SAT problem, focuses on the resolution of the TAUT analog. This algorithm has had great importance since its discovery and is said to be very well adapted to formulas arising from real-world situations. However, our mainly theoretical point of view has made us prefer to present other algorithms. 
 
     
     

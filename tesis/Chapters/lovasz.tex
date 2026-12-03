@@ -5,10 +5,10 @@
 
 \chapter{Special Cases}
 
-In this part we attack the main problem of SAT: explaining the different techniques that can be applied. Onward we will see how it can be solved, and develop applied techniques. There are many approaches to this problem and they differ in how they attack it. We have to realise that three things are important to judge an algorithm.
+In this part we attack the main problem of SAT: explaining the different techniques that can be applied. Onward we will see how it can be solved, and develop applied techniques. There are many approaches to this problem and they differ in how they attack it. We have to realize that three things are important to judge an algorithm.
 
 \begin{itemize}
-\item The simplicity: following Occam's razor, between two solutions that do not appear to be better or worse, one should choose the easiest one. These solutions are far more comprehensible and tend to be more versatile and adaptable for our problem. We should not despise an easy solution to a complex problem only because a far more difficult approach gives slightly better results.
+\item The simplicity: following Occam's razor, between two solutions that do not appear to be better or worse, one should choose the simplest one. These solutions are far more comprehensible and tend to be more versatile and adaptable for our problem. We should not despise an easy solution to a complex problem only because a far more difficult approach gives slightly better results.
 
 \item The complexity: and by that I mean its algorithmic (``Big O'') complexity. It is important to get good running times in all cases and have an analysis of the worst-case scenario that the algorithm could have.
 
@@ -29,7 +29,7 @@ To get an intuition about how unsolvable clauses are, we are going to state some
 
 As there is no complete SAT-solver known to work in polynomial time complexity, a polynomial increase does not affect the overall asymptotic complexity.\\
 
-Firstly, it is easy to break a big clause into some smaller ones, adding one another in this way: suppose we have two positive integers $n,m$ such that $m < n$ and a clause $x_1\vee x_2 \vee \dots \vee x_n$; we can split it into two parts $x_1\vee x_2 \vee \dots \vee x_{m-1} \vee y$ and $\neg y \vee x_m \vee \dots \vee x_n$. Also, given a clause of length $n$ we can enlarge it by one variable, replacing it with $x_1 \vee \dots \vee x_n \vee y$ and $x_1 \vee \dots \vee x_n \vee \neg y$, where $y$ is a new variable. Note that to enlarge a clause from length $m$ to length $n>m$ we generate $2^{n-m}$ clauses.
+Firstly, it is easy to break a big clause into smaller ones by introducing a new variable: suppose we have two positive integers $n,m$ such that $m < n$ and a clause $x_1\vee x_2 \vee \dots \vee x_n$; we can split it into two parts $x_1\vee x_2 \vee \dots \vee x_{m-1} \vee y$ and $\neg y \vee x_m \vee \dots \vee x_n$. Also, given a clause of length $n$ we can enlarge it by one variable, replacing it with $x_1 \vee \dots \vee x_n \vee y$ and $x_1 \vee \dots \vee x_n \vee \neg y$, where $y$ is a new variable. Note that to enlarge a clause from length $m$ to length $n>m$ we generate $2^{n-m}$ clauses.
 
 \begin{proposition}
 	Let $F$ be a $k$-CNF formula in which every clause has exactly $k$ distinct non-complementary literals. If $|F| < 2^k$, then $F$ is satisfiable.
@@ -45,7 +45,7 @@ Firstly, it is easy to break a big clause into some smaller ones, adding one ano
 \end{proof}
 
 Following this idea we could define the weight of a clause $C\in F$ as $$\omega(C) = 2^{-|C|} $$
-being this the probability that a uniform-random assignment violates this clause. 
+this being the probability that a uniform-random assignment violates this clause. 
 
 \begin{corollary}
 	For a formula in CNF, if the sum of the weights of the clauses is less than one then the formula is satisfiable.
@@ -67,7 +67,7 @@ Let $F$ be a CNF formula. It is said to be minimally unsatisfiable if:
 \end{definition}
 
 
-Then the following proof will be shown as in \cite{schoning2013satisfiability}. For that we will need the well known Hall marriage theorem\cite{hall2009representatives}. A similar result is proved in Chapter 7 of \cite{marek2009introduction}, using the König theorem. Both versions take the idea of associate a graph with a set of clauses. 
+The following proof follows \cite{schoning2013satisfiability}. For that we will need the well-known Hall marriage theorem \cite{hall2009representatives}. A similar result is proved in Chapter 7 of \cite{marek2009introduction}, using König's theorem. Both versions are based on the idea of associating a graph with a set of clauses. 
 
 \begin{definition}
   Let $G=(N,E)$ be a graph where $N$ is the set of nodes and $E$ the set of edges, represented as pairs of nodes. Given $n \in N$, the neighborhood of $n$, denoted as $\Gamma_G(n)$, is defined as:
@@ -121,7 +121,7 @@ This assignment would satisfy $F$, contradicting the hypothesis. We conclude $G=
 
 
 \section{Lovász Local Lemma}
-We continue to prove an interesting lemma in the theoretical analysis of the satisfiability problem: the Lovász Local Lemma (LLL). This lemma was first proven in 1973 by Erd\H{o}s and Lovász while they were studying 3-coloring of hypergraphs. Later it was Moser who understood the relationship between this result and the constraint satisfaction problem. SAT can be regarded as the simplest of these problems. \\
+We continue to prove an interesting lemma in the theoretical analysis of the satisfiability problem: the Lovász Local Lemma (LLL). This lemma was first proven in 1973 by Erd\H{o}s and Lovász while they were studying 3-coloring of hypergraphs. Its application to satisfiability and other constraint satisfaction problems was noticed early on; much later, Moser found an efficient algorithm that constructs the objects whose existence the lemma guarantees. SAT can be regarded as the simplest of these problems. \\
 
  
 This section is going to be based on the works of Moser, Tardos, Lovász and Erd\H{o}s. As will be shown, LLL is applicable to set a sufficient condition for satisfiability. We will explain the lemma for theoretical purposes, prove the most general version, and give a constructive algorithm to solve a less general statement of the problem. The principal bibliographic source for the whole section is Moser's PhD thesis \cite{moser2013exact}. \\ 
@@ -131,7 +131,7 @@ This section is going to be based on the works of Moser, Tardos, Lovász and Erd
 The main contribution of Moser's work to this problem is finding an efficient constructive algorithm to find an assignment satisfying the formula, given that $F$ satisfies the hypothesis of the lemma. Previously only non-constructive probabilistic approaches had been successful.\\
 
 
-The probabilistic method is a useful method to prove the existence of objects with a specific property. The philosophy beneath this type of proof is the following: in order to prove the existence of an object we do not need to exhibit the object; instead, we can just consider a random object in the space we are exploring and prove that the probability is strictly positive. Then we can deduce that an object with that property exists. It is not necessary to provide the exact value; bounding it by a constant greater than zero is enough. \\
+The probabilistic method is a useful method to prove the existence of objects with a specific property. The philosophy beneath this type of proof is the following: in order to prove the existence of an object we do not need to exhibit the object; instead, we can just consider a random object in the space we are exploring and prove that the probability that it has the property is strictly positive. Then we can deduce that an object with that property exists. It is not necessary to provide the exact value; bounding it by a constant greater than zero is enough. \\
 
 This technique was pioneered by Paul Erd\H{o}s. LLL is a useful tool to prove lower bounds for probabilities and is commonly used to prove that a probability is strictly positive.\\
 

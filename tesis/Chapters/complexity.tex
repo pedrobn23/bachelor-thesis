@@ -6,19 +6,19 @@
 
 Computation started as a way of relieving mathematicians of mechanical work. A long journey has been made by now. In particular, models of computation improve our ability to ease work to unexpected limits. Nonetheless some barriers are still left to be broken. In particular there is the dream of an efficient theorem prover, that will make mathematicians' lives easier, so that formalism would be relegated to the domain of machines, just as arithmetic has already been done. The work of the mathematician would then be to check and understand what things are important and how to pose the problems in the right language.\\
 
-SAT, and even more QBF, try to solve this problem, by asserting veracity of simple laws. Some projects such as COQ\cite{bertot2008short} have been doing work on this area. They have had limited success, because of the complexity of the problem we have before us. In fact, now we know that this can not be achieved even in restricted domains, as it is believed that there is not a polynomial algorithm for the simpler propositional logic. In this chapter we present the theory of complexity and the state of the art of the complexity analysis. We reflect upon the P vs NP problem and we present SAT as the cornerstone for the development of this theory, having as its zenith the Cook-Levin Theorem [\ref{ref:cooklevin}].
+SAT, and even more QBF, try to solve this problem, by asserting veracity of simple laws. Some projects such as Coq \cite{bertot2008short} have been doing work in this area. They have had limited success, because of the complexity of the problem we have before us. In fact, it is believed that this cannot be achieved even in restricted domains, as no polynomial algorithm is believed to exist even for the simpler propositional logic. In this chapter we present the theory of complexity and the state of the art of the complexity analysis. We reflect upon the P vs NP problem and we present SAT as the cornerstone for the development of this theory, having as its zenith the Cook-Levin Theorem (Theorem~\ref{ref:cooklevin}).
 
 \subsection{Deterministic Computation}
 In this section we discuss the standard computation model of Turing Machines. We do not expect the text to be the first approximation to Turing machines, so we present a quick formal approach to the area.  \\
 
-Turing machines are arguably the epicenter of  models of computation. A Turing Machine  represents a long mechanical tape on which we are going to operate. The tape is divided into discrete positions, such that we can see the tape as a one-dimensional array. Operating on this tape we can focus on a cell, scan its contents, overwrite  its contents or move to an adjacent cell. These operations try to resemble the process of human calculus by  means of a set of rules or algorithm, as done with paper and pencil when applying the long division method  for example. Formally:
+Turing machines are arguably the epicenter of  models of computation. A Turing Machine  represents a long mechanical tape on which we are going to operate. The tape is divided into discrete positions, such that we can see the tape as a one-dimensional array. Operating on this tape we can focus on a cell, scan its contents, overwrite  its contents or move to an adjacent cell. These operations try to resemble the process of human calculation by  means of a set of rules or algorithm, as done with paper and pencil when applying the long division method  for example. Formally:
 
 \begin{definition}[Turing Machine \cite{hopcroft2007introduction}] We describe a Turing Machine as a 7-tuple $M=(Q, \Sigma, \Gamma, \delta, q_0, B, F)$ whose components have the following meanings:
   \begin{itemize}
   \item $Q$ the finite set of \emph{states} of the finite control.
   \item $\Sigma$ the finite set of \emph{input symbols}.
   \item $\Gamma$ the finite set of \emph{tape symbols}. $\Sigma$ is always a subset of $\Gamma$.
-  \item  $\delta: Q\times \Gamma \to Q\times\Gamma\times\{L,R\}$ the transition function.
+  \item  $\delta: Q\times \Gamma \to Q\times\Gamma\times\{L,R\}$ the (partial) transition function. The machine halts when $\delta$ is not defined for the current state and scanned symbol.
   \item $q_0$ the \emph{start state}.
   \item $B\in\Gamma$ the \emph{blank symbol}.
   \item $F$ the \emph{accepting states}.
@@ -29,7 +29,7 @@ Turing machines are arguably the epicenter of  models of computation. A Turing M
 
 A configuration should be understood as a description of the machine, where $q$ is the current state, $u$ the part of the tape left of the cell on which we focus and $v$ is the part of the tape right of the cell we focus on, starting on it.\\
 
-As a brief note before going on, we have not defined the empty word yet, as in propositional logic is not a valid formula so it lacks our interest until now. We will note the empty word as $\epsilon$ and it consists of an empty sequence of symbols. We can now define a relation between configurations:
+As a brief note before going on, we have not defined the empty word yet, as it is not a valid formula in propositional logic and has not been needed until now. We will denote the empty word as $\epsilon$ and it consists of an empty sequence of symbols. We can now define a relation between configurations:
 
 \begin{definition}\label{def:paso}
   Let $M$ be a Turing Machine (TM) and $C=(q,u,v)$, $C'=(q',u',v')$ be two configurations of $M$ (where if $v = \epsilon$, we treat the scanned symbol $v_1$ as the blank symbol $B$). We say that $C\vdash C'$ if there is a transition $\delta (q,v_1) = (q', b, D)$ with $D\in \{L,R\}$ and:
@@ -71,9 +71,9 @@ As a brief note before going on, we have not defined the empty word yet, as in p
   
 
   \subsection{Non-deterministic Computation}
-Analogous to the concept of Turing Machine, another recurrent idea in computation is the concept of non-deterministic computing. These models allow an algorithm to react different to the same input. These models are useful as they encapsulate various problems of interest and give upper bound to the deterministic complexity. In order to formalize this concept we will define non-deterministic Turing Machines.\\
+Analogous to the concept of Turing Machine, another recurrent idea in computation is the concept of non-deterministic computing. These models allow an algorithm to react differently to the same input. These models are useful as they encapsulate various problems of interest and give upper bound to the deterministic complexity. In order to formalize this concept we will define non-deterministic Turing Machines.\\
 
-Intuitively, a non-deterministic Turing Machine is a Turing Machine that, at any point on its computation, can choose from several different 'paths' to compute. This choice is made in a non-deterministic manner, that is, it is not known what the result will be until the computation is done.
+Intuitively, a non-deterministic Turing Machine is a Turing Machine that, at any point in its computation, can choose from several different 'paths' to compute. This choice is made in a non-deterministic manner, that is, it is not known what the result will be until the computation is done.
 
 \begin{definition}\label{def:NDTM} We describe a Non-Deterministic Turing Machine (NDTM) as a 7-tuple $M=(Q, \Sigma, \Gamma, \delta, q_0, B, F)$ whose components have the following meanings:
   \begin{itemize}
@@ -89,13 +89,13 @@ Intuitively, a non-deterministic Turing Machine is a Turing Machine that, at any
   A configuration of a Turing machine is a triplet $C=(q,u,v)$ where $q\in Q$, $u,v\in \Gamma^*$. A configuration is accepting if $q\in F$.
 \end{definition}
 
-Note that there exists $d_0 \in \mathbb{N}$ such that:
+Note that there exists $d_0 \in \mathbb{N}$ such that, for every $(p,\gamma) \in Q\times\Gamma$:
   $$ \left| \left \{ (q,\gamma',D) \in  ( Q\times\Gamma\times\{L,R\})\ :\ ( (p,\gamma), (q,\gamma',D) ) \in \delta \right \}\right | \le d_0.$$
   Such $d_0$ is called \emph{branching factor} of $M$.\\
 
-By opposition, the previously defined Turing machines are considered Deterministic Turing Machines(DTM). The definition of Non-Deterministic Turing Machine is adapted from \cite{hopcroft2007introduction}. \\
+By opposition, the previously defined Turing machines are considered Deterministic Turing Machines (DTM). The definition of Non-Deterministic Turing Machine is adapted from \cite{hopcroft2007introduction}. \\
   
-The definition [\ref{def:paso}] holds for non-deterministic Turing machines, with the consideration that now instead of finding the image of a function we have to find a related triple. Using analogous notions we define when a problem is decided/computed by a Non-deterministic Turing Machine. The computation associated with a non-Deterministic Turing machine can be regarded as a tree. In this tree we assume that a branch divides when a decision has to be made. Once this tree is built, we can assume that the execution of our TM will be the progression of one of the possible paths of the tree.\\
+Definition~\ref{def:paso} holds for non-deterministic Turing machines, with the consideration that now instead of finding the image of a function we have to find a related triple. Using analogous notions we define when a problem is decided/computed by a Non-deterministic Turing Machine. The computation associated with a non-Deterministic Turing machine can be regarded as a tree. In this tree we assume that a branch divides when a decision has to be made. Once this tree is built, we can assume that the execution of our TM will be the progression of one of the possible paths of the tree.\\
 
 
   
@@ -108,7 +108,7 @@ If $L_1$ and $L_2$ are decision problems, then we say that $L_1$ is reduced to $
 \end{definition}
 
 
-This notion also provides us with a partial order relationship. For function problems we can state the analogue definition. 
+This notion also provides us with a preorder (a reflexive and transitive relation) on problems. For function problems we can state the analogue definition. 
 
 
 \section{Complexity Classes}
@@ -158,9 +158,9 @@ Arguably the most important of the complexity classes is P. We define P as the s
 A natural problem has a feasible algorithm iff it has a polynomial-time algorithm.
 \end{thesis}
 
-That is, only problems with polynomial time complexity are able to be computed, as otherwise their complexity makes them not viable, i.e., not computable in a coherent time. It can be possible to solve some particular cases or to efficiently solve a great proportion of examples, but paying a price: allowing the possibility of errors. The idea of problems being not feasible is the basis of some of the most important conceptions of modern Computer Science. In particular, in modern cryptography the most common encryption techniques (such as public-key protocols) are based upon the conception that no one would be able to solve the underlying problem without some added information in a coherent time, independently of their computing capabilities.\\
+That is, only problems with polynomial time complexity can be feasibly computed, as otherwise their complexity makes them not viable, i.e., not computable in a reasonable time. It can be possible to solve some particular cases or to efficiently solve a great proportion of examples, but paying a price: allowing the possibility of errors. The idea of problems being not feasible is the basis of some of the most important conceptions of modern Computer Science. In particular, in modern cryptography the most common encryption techniques (such as public-key protocols) are based upon the conception that no one would be able to solve the underlying problem without some added information in a reasonable time, independently of their computing capabilities.\\
 
-Other important class on complexity is L. We define L as the set of all linear combination of logarithms. Now we need to point out that in most part of literature, the class L refer to the class we named LSPACE. Nonetheless we decide to maintain our notation for internal coherence of the text. 
+Another important class is L. We define L as the set of all linear combinations of logarithms. We need to point out that in most of the literature, the class L refers to the class we named LSPACE. Nonetheless we decide to maintain our notation for internal coherence of the text. 
 
 \subsection{Non-Deterministic Complexity}
 
@@ -211,23 +211,23 @@ At this point we can state a corollary of high importance for the mathematical c
   $P \subset NP$.
 \end{corollary}
 
-This corollary lets itself to a simple doubt: is that inclusion strict? This problem was first stated independently by Stephen Cook and  Leonid Levin in 1971\cite{cook2006p} and is one of the Clay Math Institute Millennium Problems.\\
+This corollary lends itself to a simple question: is that inclusion strict? This problem was first stated independently by Stephen Cook (1971) and Leonid Levin (1973) \cite{cook2006p} and is one of the Clay Math Institute Millennium Problems.\\
 
 Another characterization of NP is by \emph{verifiers}. Given a language that might not be in P, it may be possible to decide the membership of an element to that language when a \emph{proof} is given. Formally:
 
 \begin{proposition}[Alternative definition of NP]
-  A language $L\subset A^*$ is in NP if and only if there is an relationship $R\subset A^*\times A^*$  computable in polynomial time and a polynomial $p$ such that
+  A language $L\subset A^*$ is in NP if and only if there is a relation $R\subset A^*\times A^*$  computable in polynomial time and a polynomial $p$ such that
   $$L = \{x \in A^*:\exists y \in A^* \text{ with } |y | \le p(|x|), R(x, y) = 1\}.$$
 \end{proposition}
 \begin{proof}\hfill
 \begin{itemize}
-\item[\fbox{$\Rightarrow$}] If $L\subset A^*$ is in NP, there is a NDTM $M$ that decides $L$ in $O(p)$, with $p$ a polynomial. For every $x\in L$ we have that $M$ accepts $x$ after at most $p(|x|)$ decisions. Let $<d_{x,i} : 1 \le i \le p(|x|)>$ be the word that codify such decisions in the alphabet $A^*$. We can define the relationship:
-  $$R = \{(x,y)  : x \in L, y = <d_{x,i} : 1 \le i \le p(|x|)>\}.$$
-  We can compute such relationship with a DTM $M'$ that works as $M$, but at each iteration $i$ make the decision $d_i$. 
-\item[\fbox{$\Leftarrow$}] We define a NDTM $M$ that works as follow, for an input $x$:
+\item[\fbox{$\Rightarrow$}] If $L\subset A^*$ is in NP, there is a NDTM $M$ that decides $L$ in $O(p)$, with $p$ a polynomial. For every $x\in L$ we have that $M$ accepts $x$ after at most $p(|x|)$ decisions. Every sequence of at most $p(|x|)$ non-deterministic choices can be encoded as a word $y$ over $A$ of length bounded by a polynomial in $|x|$ (we may enlarge $p$ accordingly). We define the relation:
+  $$R = \{(x,y)  : M \text{ accepts } x \text{ following the sequence of choices encoded by } y\}.$$
+  We can compute such a relation with a DTM $M'$ that works as $M$, but at each step $i$ makes the choice encoded in the $i$-th position of $y$. Then $x\in L$ if and only if $R(x,y)=1$ for some such $y$. 
+\item[\fbox{$\Leftarrow$}] We define a NDTM $M$ that works as follows, for an input $x$:
   \begin{enumerate}
   \item Non-deterministically choose a word $y$ that $|y|\le p(|x|)$. The selection of $y$ is done in polynomial time as each symbol takes one step.
-  \item Accepts if $(x,y)\in R$. Rejects otherwise. This can be done in polynomial time as $R$ can be computed in polynomial time.
+  \item Accept if $(x,y)\in R$. Reject otherwise. This can be done in polynomial time as $R$ can be computed in polynomial time.
     \end{enumerate}
   \end{itemize}
   As both steps are computed in polynomial time $M$ runs in polynomial time.  
@@ -257,7 +257,7 @@ This concept is not useful for Deterministic Complexity classes as we state in t
 Let $\Omega$ be a deterministic Complexity Class. We have that $\Omega = Co\Omega$.
 \end{proposition}
 \begin{proof}
-  For every $L\in \Omega$, we have a DTM $M$ that decides $L$ in a time $O(g(n))$. We can construct a DTM $M'$ that runs $M$ and change the value of the output. Therefore, we can decide $CoL$ in $O(g(n))$. \\
+  For every $L\in \Omega$, we have a DTM $M$ that decides $L$ in a time $O(g(n))$. We can construct a DTM $M'$ that runs $M$ and flips its output. Therefore, we can decide $CoL$ in $O(g(n))$. \\
 \end{proof}
 
 \begin{figure}[h]
@@ -274,7 +274,7 @@ Nonetheless, this concept is really important for non-deterministic complexity c
 
 \section{Completeness}
 
-In this section we introduce the notion of completeness. This area was developed in the late 1960s and early 1970s in parallel by researchers in the US and the USSR during the Cold War. The first point in the development of this theory and the most important result from the point of view of this text is the Cook-Levin theorem [\ref{ref:cooklevin}], which highlights the theoretical relevance of SAT. The notion of completeness was introduced to the Western World first by Cook \cite{cook1971complexity} although the term was coined later. \\
+In this section we introduce the notion of completeness. This area was developed in the late 1960s and early 1970s in parallel by researchers in the US and the USSR during the Cold War. The first point in the development of this theory and the most important result from the point of view of this text is the Cook-Levin theorem (Theorem~\ref{ref:cooklevin}), which highlights the theoretical relevance of SAT. The notion of completeness was introduced to the Western World first by Cook \cite{cook1971complexity} although the term was coined later. \\
 
 As a historical note, one of the first references to this notion is Gödel's Letter \cite{hartmanis1993godel}, which he wrote to von Neumann regarding the possibility of deciding in polynomial (in particular, linear or quadratic) time whether a predicate-logic formula has a proof of length at most $n$. He was asking, without knowing it, whether an NP-Complete problem could be solvable within polynomial time, and stating some of the consequences of this.\\
 
@@ -282,9 +282,9 @@ As a historical note, one of the first references to this notion is Gödel's Let
 
 \subsection{Definition}
 
-Once we have defined classes for decision problems, and we have the concept of reduction, we want to use that in order to be able to solve whole classes only solving one of it problems.\\
+Once we have defined classes for decision problems, and we have the concept of reduction, we want to use that in order to be able to solve whole classes only solving one of its problems.\\
 
-Prior to that we have to revisit reductions. We have defined reductions without taking care of its complexity. Now we can fully define reductions
+Prior to that we have to revisit reductions. We have defined reductions without taking their complexity into account. Now we can fully define reductions:
 
 % \begin{definition}
 %   Let $F,G$ be sets of endofunctions of $\mathbb{N}$:
@@ -338,7 +338,7 @@ At this point we introduce the main theorem of this section. The theorem was fir
 
 
 
-The theorem proves that SAT is NP-Complete, and was at the time the first completeness result provided. To this day virtually all proofs of problems to be NP-Complete are done by using either this result or using its ideas. For this theorem Cook received in 1982 the Turing Award, the highest honor conceded in the area of Computer Science.\\
+The theorem proves that SAT is NP-Complete, and was at the time the first completeness result provided. To this day virtually all proofs of problems to be NP-Complete are done by using either this result or using its ideas. For this theorem Cook received in 1982 the Turing Award, the highest honor awarded in the area of Computer Science.\\
 
  Reading Cook's original work, we can see that the modern standard statement of the theorem is an adaptation of the original statement done in \cite{cook1971complexity}. Instead of proving the result with the today-standard 3CNF satisfiability, he proved the CoNP-Completeness result for TAUT, proving SAT NP-Completeness on the way. The proof showcased in this paper is the one followed nowadays by most texts, with only a few adaptations. 
 
@@ -366,25 +366,25 @@ From $D$ it follows that $\alpha$ satisfies at least one variable, and from $D_{
 
   To show NP-hardness, suppose that a language $L\subset A^*$ is decided by a NDTM $M$ within time $O(q(n))$, where $q(n)$ is a polynomial. Given an input $w\in A^*$ of $M$, we construct a CNF-Formula $\phi(w)$ such that $\phi(w)$ is satisfiable iff $M$ accepts $w$. As the construction is done in polynomial time, we have a polynomial-time reduction of $L$ to SAT.
   
-  Suppose that $\Gamma = \{\gamma_0,\gamma_1,...,\gamma_l\}$ is the tape alphabet of $M$ with $B=\gamma_0$, and $Q=\{q_0, q_1,...,q_s\}$ is the set of states with $q_0$ the initial state. Let $\delta_0$ be the branching factor of $M$, and let $T(n)$\footnote{$M$ runs in polynomial time, so both the number of steps and the number of tape cells used are bounded by a polynomial $T(n)$.} be a polynomial bound on both the number of steps and the number of cells used by $M$. We define $T=T(|w|)$.
+  Suppose that $\Gamma = \{\gamma_0,\gamma_1,...,\gamma_l\}$ is the tape alphabet of $M$ with $B=\gamma_0$, and $Q=\{q_0, q_1,\dots,q_{|Q|-1}\}$ is the set of states with $q_0$ the initial state. Let $d_0$ be the branching factor of $M$, and let $T(n)$\footnote{$M$ runs in polynomial time, so both the number of steps and the number of tape cells used are bounded by a polynomial $T(n)$.} be a polynomial bound on both the number of steps and the number of cells used by $M$. We define $T=T(|w|)$.
 
   \begin{itemize}
   \item Firstly, we define the variables of $\phi(w)$:
     \begin{enumerate}
     \item The variables $\{p_{s,t}^i : 0 \le i \le l,\ 1 \le s \le T,\ 0 \le t \le T \}$. These variables represent whether tape cell $s$ at step $t$ contains the symbol $\gamma_i$.
-    \item The variables $\{q_{t}^i : 0 \le i \le s,\ 0 \le t \le T \}$ that represent whether at step $t$ the machine is in state $q_i$.
+    \item The variables $\{q_{t}^i : 0 \le i \le |Q|-1,\ 0 \le t \le T \}$ that represent whether at step $t$ the machine is in state $q_i$.
     \item The variables $\{S_{s,t} :  1 \le s \le T,\ 0 \le t \le T \}$. These variables represent whether tape cell $s$ is being scanned at step $t$.
-    \item The variables $\{o_{d,t} :  1 \le d \le \delta_0,\ 0 \le t < T \}$. These variables represent whether decision $d$ is made at step $t$.
+    \item The variables $\{o_{d,t} :  1 \le d \le d_0,\ 0 \le t < T \}$. These variables represent whether decision $d$ is made at step $t$.
     \end{enumerate}
 
   \item Once we have the variables, we define the clauses of $\phi(w)$:
     \begin{enumerate}
     \item For $0 \le t \le T$, the clauses $\mathcal{C}(S_t)$ with $S_t = \{S_{s,t} : 1 \le s \le T\}$ ensure that at time $t$ one and only one cell is being scanned.
     \item For $0 \le t \le T$ and $1 \le s \le T$, the clauses $\mathcal{C}(C_{s,t})$ with $C_{s,t} = \{p_{s,t}^{i} : 0 \le i \le l\}$ ensure that one and only one symbol occupies each tape cell $s$ at each time $t$.
-    \item For $0 \le t < T$, the clauses $\mathcal{C}(O_{t})$ with $O_t = \{o_{d,t} : 1\le d \le \delta_0\}$ ensure that one and only one decision is made at each step of the machine.
-    \item For $0 \le t \le T$, the clauses $\mathcal{C}(D_{t})$ with $D_t = \{q_t^{i} : 0 \le i \le s\}$ ensure that at time $t$ one and only one state is active.
+    \item For $0 \le t < T$, the clauses $\mathcal{C}(O_{t})$ with $O_t = \{o_{d,t} : 1\le d \le d_0\}$ ensure that one and only one decision is made at each step of the machine.
+    \item For $0 \le t \le T$, the clauses $\mathcal{C}(D_{t})$ with $D_t = \{q_t^{i} : 0 \le i \le |Q|-1\}$ ensure that at time $t$ one and only one state is active.
     \item If $w = \gamma_{i_1}...\gamma_{i_k}$, we add the unit clauses $(p_{j,0}^{i_j})$ for $j \in \{1,...,k\}$ and $(p_{j,0}^0)$ for $j \in \{k+1,...,T\}$, together with $(q_0^0)$ and $(S_{1,0})$. These clauses enforce the initial configuration (tape content, start state, and initial head position).
-    \item For each state-symbol pair $(q_k,\gamma_d)$ ($0 \le k \le s$, $0 \le d \le l$), let $\{(q_{k_1} , \gamma_{d_1} , m_1 ), ... , (q_{k_r} , \gamma_{d_r}, m_r)\} \subset Q \times \Gamma \times \{-1,1\}$ be the set of valid transitions (padded if needed so $r = \delta_0$ when non-empty). For each $1 \le e \le r$, $1 \le s \le T$, and $0 \le t < T$, we add the clauses:
+    \item For each state-symbol pair $(q_k,\gamma_d)$ ($0 \le k \le |Q|-1$, $0 \le d \le l$), let $\{(q_{k_1} , \gamma_{d_1} , m_1 ), ... , (q_{k_r} , \gamma_{d_r}, m_r)\} \subset Q \times \Gamma \times \{-1,1\}$ be the set of valid transitions (padded if needed so $r = d_0$ when non-empty). For each $1 \le e \le r$, $1 \le s \le T$, and $0 \le t < T$, we add the clauses:
 
     \[
     (\neg S_{s,t} \lor \neg q_t^k  \lor \neg p_{s,t}^d \lor \neg o_{e,t}  \lor q_{t+1}^{k_e}),
@@ -395,8 +395,9 @@ From $D$ it follows that $\alpha$ satisfies at least one variable, and from $D_{
     \[
     (\neg S_{s,t} \lor \neg q_t^k  \lor \neg p_{s,t}^d \lor \neg o_{e,t}  \lor S_{s+m_e, t+1}).
     \]
+    (If $s+m_e = 0$ we use $S_{s,t+1}$ instead, as by Definition~\ref{def:paso} a left move on the first cell leaves the head in place; the head never goes beyond cell $T$.)
 
-    If the set of related transitions is empty (a halting configuration), for each $1 \le e \le \delta_0$, $1 \le s \le T$, and $0 \le t < T$, we add:
+    If the set of related transitions is empty (a halting configuration), for each $1 \le e \le d_0$, $1 \le s \le T$, and $0 \le t < T$, we add:
     \[
     (\neg S_{s,t} \lor \neg q_t^k  \lor \neg p_{s,t}^d \lor \neg o_{e,t}  \lor q_{t+1}^{k}),
     \]
@@ -426,14 +427,14 @@ As all operations described above can be carried out in logarithmic space (and h
 \end{proof}
 
 
-On the time of publication, this result was a truly breakthrough. On the technical part of the proof we would like to highlight the used methods, are they display two common cases that recurrently appears when reducing a problem to SAT.
+At the time of publication, this result was a true breakthrough. On the technical side of the proof we would like to highlight the methods used, as they display two common patterns that recurrently appear when reducing a problem to SAT.
 
 \begin{itemize}
-\item One and only one encodings, as the one showcased in the lemma, are common restrictions for real-world problems. We decide to express this alternative in order to respect the original proof as much as possible, but also because this formulation is commonly believed to work better with DPLL-based solvers [\ref{sec:dpll}]. Different approaches to this reduction are considered in the literature. For more information on this area we refer to \cite{prestwich2009cnf}.
+\item One and only one encodings, as the one showcased in the lemma, are common restrictions for real-world problems. We decide to express this alternative in order to respect the original proof as much as possible, but also because this formulation is commonly believed to work better with DPLL-based solvers (Section~\ref{sec:dpll}). Different approaches to this reduction are considered in the literature. For more information on this area we refer to \cite{prestwich2009cnf}.
 
-\item The rest of the clauses has at most one positive literal. These are the so called Horn clauses. The particularity of these clauses resides in the fact that,
+\item Most of the remaining clauses (the initial-configuration and transition clauses) have at most one positive literal. These are the so-called Horn clauses. (The tape-preservation clauses and the final acceptance clause are not Horn.) The particularity of these clauses resides in the fact that,
   $$(\neg u_1 \lor \neg u_2 ... \lor \neg u_n \lor v) \iff ((u_1\land ... \land u_n) \to v).$$
-  That is, they are the natural language of implication in CNF. Because of theorem[\ref{theorem:hornsat}] we know that this language is enough to express polynomial DTM.
+  That is, they are the natural language of implication in CNF. Because of Theorem~\ref{theorem:hornsat} we know that Horn clauses are expressive enough to capture polynomial-time deterministic computation.
 \end{itemize}
 
 
@@ -442,17 +443,17 @@ On the time of publication, this result was a truly breakthrough. On the technic
 
 \subsection{Graph Isomorphism Problem}
 
-In this subsection we introduce the Graph Isomorphism problem. We introduce this problem for two main reason:
+In this subsection we introduce the Graph Isomorphism problem. We introduce this problem for two main reasons:
 \begin{itemize}
 \item We want to make use of it in order to detect symmetries in CNF-Formulas.
 \item It has a really interesting complexity class.
 \end{itemize}
 
-In this subsection we focus in the latter topic. In Subsection \ref{sub:Symmetry} we explain the interest of this problem in the context of SAT-solving. For more information on the problem we refer to \cite{fortin1996graph}. \\
+In this subsection we focus on the latter topic. In Subsection \ref{sub:Symmetry} we explain the interest of this problem in the context of SAT-solving. For more information on the problem we refer to \cite{fortin1996graph}. \\
 
-In order to define a problem over graph, we have to be able to express them in a language. We can express any finite graph $G=(V,E)$ over an alphabet $\{0,..,9,B\}$:
+In order to define a problem over graphs, we have to be able to express them in a language. We can express any finite graph $G=(V,E)$ over an alphabet $\{0,..,9,B\}$:
 \begin{enumerate}
-\item We name each node in $V$ after a number in $\mathbb{N}$, that is, we define an injective mapping $\phi: V \to \mathbb{N}$. Without any loss of generalization we can require this naming to be in the first $|V|$ naturals.
+\item We name each node in $V$ after a number in $\mathbb{N}$, that is, we define an injective mapping $\phi: V \to \mathbb{N}$. Without any loss of generality we can require this naming to be in the first $|V|$ naturals.
 \item We start with the empty word $\epsilon$, and for every edge $(u,v)$\footnote{We consider $E\subset V\times V$.} concatenate at the end a word $\phi(u)B\phi(v)BB$.
 \item When all edges are represented, concatenate at the end a word $BBB|V|$
 \end{enumerate}
@@ -486,20 +487,20 @@ For example given:
   \caption{Example Graph}
 \end{figure}
 
-We can code it as $0B2BB2B0BB1B2BB2B1BB0B1BB1B0BB1B3BB3B1BBBBB4$. We name as \emph{GRAPH} to the language over $\{0,..,9,B\}$ that include all well formatted graphs. \\
+We can code it as $0B2BB2B0BB1B2BB2B1BB0B1BB1B0BB1B3BB3B1BBBBB4$. We call \emph{GRAPH} the language over $\{0,..,9,B\}$ that includes all well-formatted graphs. \\
 
 \begin{definition}
-  We define the Graph Isomorphism language ($GI$) as the subset $L\subset$ GRAPH $\times$ GRAPH such that for every pair of words $(w_1,w_2)\in L$ theirs associated graphs are isomorphic. We name GI to the associated decision problem. \\
+  We define the Graph Isomorphism language ($GI$) as the subset $L\subset$ GRAPH $\times$ GRAPH such that for every pair of words $(w_1,w_2)\in L$ their associated graphs are isomorphic. We call GI the associated decision problem. \\
 \end{definition}
 
-Given a mapping between two graphs, it can be checked in polynomial time whether such mapping is an isomorphism. Therefore GI is in NP. GI is not known to be in P, neither to be NP-Complete. A complexity class is named after this problem:\\
+Given a mapping between two graphs, it can be checked in polynomial time whether such mapping is an isomorphism. Therefore GI is in NP. GI is not known to be in P, nor to be NP-Complete. A complexity class is named after this problem:\\
 
 \begin{definition}
   We define the class GI as the set of all decision problems that can be reduced to GI. \\
 \end{definition}
 
 
-Therefore a problem is GI-complete if it belongs to the class GI and GI is reducible to it. As a historical note, Las Vegas Algorithm is a probabilistic algorithm first introduced by László Babai in 1979 to solve this problem. 
+Therefore a problem is GI-complete if it belongs to the class GI and GI is reducible to it. As a historical note, the term \emph{Las Vegas algorithm} (a randomized algorithm that never gives a wrong answer, but whose running time is random) was introduced by László Babai in 1979 precisely in the context of this problem. 
 
 
 \subsection{Other Completeness Results}
@@ -529,13 +530,13 @@ To briefly sketch the proof, it follows that of the Cook-Levin theorem, only tha
 
 The other function problem variation presented was MAXSAT.
 
-\begin{theorem}[theorem 2.1 \cite{el2016computational}]
+\begin{theorem}[Theorem 2.1 of \cite{el2016computational}]
   MAXSAT is FNP-Hard.
 \end{theorem} 
 
 The statement of the theorem in the article differs a bit, as this is an adaptation into our notation. The next problem we will discuss is QBF.
 
-\begin{theorem}[\cite{franco2009history},theorem 4.11 \cite{arora2009computational}] QBF is PSPACE-Complete.
+\begin{theorem}[\cite{franco2009history}, Section 4.2 of \cite{arora2009computational}] QBF is PSPACE-Complete.
 \end{theorem}
 
 This is an important result as it shows the inherent difficulty of deciding quantified propositional formulas (whereas general first-order logic validity is undecidable). Nonetheless, it is worth considering, as being able to solve QBF efficiently enough has major applications in automated reasoning and formal verification. \\
@@ -559,7 +560,7 @@ Therefore, UNSAT is CoNP-complete and TAUT is CoNP-complete.\\
 
 
 %\subsection{Summary}
- We make a brief recall of all concepts introduced, to contextualize all problems. In the first section we introduced the most relevant complexity classes, and we noted some open problems:
+ We make a brief recap of all concepts introduced, to contextualize all problems. In the first section we introduced the most relevant complexity classes, and we noted some open problems:
 
 \begin{figure}[h]
   \begin{center}
@@ -568,7 +569,7 @@ Therefore, UNSAT is CoNP-complete and TAUT is CoNP-complete.\\
   \end{center}
 \end{figure} 
 
-This diagram represents two possibilities of inclusion relationships between classes. It is strongly believed by the community that all inclusions represented are strict inclusions. Nonetheless, proving these beliefs remains elusive. In fact, it is only known that LSPACE $\subsetneq$ PSPACE.\\
+This diagram represents two possibilities of inclusion relationships between classes. It is strongly believed by the community that all inclusions represented are strict inclusions. Nonetheless, proving these beliefs remains elusive. In fact, only a few separations are known, such as LSPACE $\subsetneq$ PSPACE (a consequence of the space hierarchy theorem).\\
 
 These classes have been defined in the context of this thesis in order to prove some important results about SAT, with the Cook-Levin theorem being the most representative among them. Analogously to SAT, its variations play a fundamental role, each in its own particular class. These proofs are made following the ideas shown in the Cook-Levin theorem, adapting them for the Turing machine in question.\\
 
@@ -600,7 +601,7 @@ In this subsection we will introduce the hypothesis shown first in \cite{impagli
 
 This result has some equivalent formulations.
 
-\begin{proposition}[theorem 1. \cite{impagliazzo2001complexity}]
+\begin{proposition}[Theorem 1 of \cite{impagliazzo2001complexity}]
   The following statements are equivalent:
   \begin{enumerate}
   \item ETH: for all $k\ge 3$, $s_k > 0$.
@@ -610,7 +611,7 @@ This result has some equivalent formulations.
   \end{enumerate}
   \end{proposition}
 
-This theorem is proven making use of The Sparsification Lemma, which is based in turn on the ideas of critical and forced variables. By the time of the publication of the article, Zane had already worked with these ideas for the development of the PPZ algorithm \cite{paturi1997satisfiability}. Although we are not going to prove this result, we are going to present these ideas when analyzing the Paturi-Pudlák-Zane Algorithm [\ref{subsec:PPZ}].
+This theorem is proven making use of The Sparsification Lemma, which is based in turn on the ideas of critical and forced variables. By the time of the publication of the article, Zane had already worked with these ideas for the development of the PPZ algorithm \cite{paturi1997satisfiability}. Although we are not going to prove this result, we are going to present these ideas when analyzing the Paturi-Pudlák-Zane Algorithm (Section~\ref{subsec:PPZ}).
  
 This claim is stronger than $P\ne NP$, as it not only declares that SAT is not solvable in polynomial time, but neither is it solvable in sub-exponential time. 
 

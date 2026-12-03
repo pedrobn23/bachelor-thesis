@@ -9,13 +9,13 @@ In this section we explain some concepts of SAT that are interesting because the
 \item Constructiveness.
 \end{itemize}
 
-The first of them is useful when modelling a problem in order to generate SAT problems on which we can work more efficiently. The second of them is a useful technique that is used extensively in SAT solvers.
+The first of them is useful when modeling a problem in order to generate SAT problems on which we can work more efficiently. The second of them is a useful technique that is used extensively in SAT solvers.
 
 
 
 \subsection{Symmetry}
 \label{sub:Symmetry}
-In this subsection we talk about symmetry groups and its application to SAT. The information and examples resemble the ones in \cite{sakallah2009symmetry}. We will start this subsection with a motivating example.
+In this subsection we talk about symmetry groups and their application to SAT. The information and examples resemble the ones in \cite{sakallah2009symmetry}. We will start this subsection with a motivating example.
 
 
 \begin{example}
@@ -23,7 +23,7 @@ Consider the boolean formula:
 
   $$F = (\neg a \land b  \land c) \lor (a \land \neg b \land c).$$
 
-It is not difficult to see that this functions remains invariant under some variations, namely:
+It is not difficult to see that this function remains invariant under some variations, namely:
 
 \begin{itemize}
 \item The trivial variation: the identity. For the example, we will denote this transformation by  $I$.
@@ -67,7 +67,6 @@ This is what is called \emph{symmetry breaking}. An avid reader would have alrea
 Let $F$ be a formula and $\phi:Form_{Var(F)}\to Form_{Var(F)}$ be a function. We say that $\phi$ is an invariant of $F$ if $\phi(F) = F$.
 \end{definition}
 
- We have a function $\alpha :Form_{X}\to Form_{X}$ that maps $F = (\neg a \land b  \land c) \lor (a \land \neg b \land c)$ to $\alpha(F) = (\neg c \land b  \land a) \lor (c \land \neg b \land a)$.\\
 
 
 
@@ -83,10 +82,10 @@ Let $F$ be a formula and $\phi:Form_{Var(F)}\to Form_{Var(F)}$ be a function. We
 \begin{definition}[Group-Induced Equivalence Partition]
   Let $G$ be an action group and $X$ be a set. The action of the group $G$ over $X$ induces an equivalence relation such that, for $x_1,x_2 \in X$:
   $$x_1 \sim x_2 \qquad \text{if} \qquad  \exists g\in G\text{ such that } gx_1=x_2 .$$
-  This relation induce a quotient space on $X$ and, therefore, a partition, that could be seen as an element of the lattice of partitions of $X$. We will denote this partition as $P(X,G).$
+  This relation induces a quotient space on $X$ and, therefore, a partition, that could be seen as an element of the lattice of partitions of $X$. We will denote this partition as $P(X,G).$
 \end{definition}
 
-Note that the inverse property on groups and the two properties of group actions imply that the equivalence relation is, in fact, an equivalence relation. We note a simple result in order to make this concept more manageable.
+Note that the inverse property on groups and the two properties of group actions imply that the relation $\sim$ is, in fact, an equivalence relation. We note a simple result in order to make this concept more manageable.
 
 \begin{proposition}
   Let $G$ be a group, $\{g_1,...,g_n\}\subset G$ be a set that generates $G$ and $X$ be a set. We have that:
@@ -100,18 +99,20 @@ Note that the inverse property on groups and the two properties of group actions
     Given a finite set of variables $X = \{x_1,...,x_n\}$, a \emph{permutation} of $X$ is any bijective mapping $\alpha:X \to X$. Each permutation induces a homonym function $\alpha: Form_X \to Form_X$ that replaces every variable by its image under $\alpha$. This homonym function can be seen as the action of $\alpha$ over $Form_X$.
 \end{definition}
 
-      For example given $X = \{a,b,c\}$, and a injective mapping $\alpha:X\to X$ such that: 
+      For example given $X = \{a,b,c\}$, consider the bijective mapping $\alpha:X\to X$ such that: 
   \begin{equation}
      \begin{split}
-       \alpha(a) \to c,\\
-       \alpha(b) \to b,\\
-       \alpha(c) \to a.
+       \alpha(a) = c,\\
+       \alpha(b) = b,\\
+       \alpha(c) = a.
      \end{split}
  \end{equation}
 
- We can see set of all permutations over a set $X$ such that $|X|=n$ along with composition is the \emph{permutation group} on $n$ elements, $P_n$.\\
+ Its induced function maps $F = (\neg a \land b  \land c) \lor (a \land \neg b \land c)$ to $\alpha(F) = (\neg c \land b  \land a) \lor (c \land \neg b \land a)$.\\
 
- In algebra the permutations group (further on \emph{classic permutation group}) consists in the group of injective mappings of $\{1,...,n\}$ along with composition, studied in most group algebra courses. In fact, what we define as permutation group is the action group of the classic permutation group over the set of variables. 
+ We can see that the set of all permutations over a set $X$ such that $|X|=n$ along with composition is the \emph{permutation group} on $n$ elements, $P_n$.\\
+
+ In algebra the permutations group (further on \emph{classic permutation group}) consists of the group of bijective mappings of $\{1,...,n\}$ along with composition, studied in most group algebra courses. In fact, what we define as permutation group is the action group of the classic permutation group over the set of variables. 
 
 \begin{definition}
   Let $X$ be a non-empty set of variables. Given $A\subset X$, a negation of $A$ is a mapping $\sigma_{A}:Lit(X) \to Lit(X)$ defined by:
@@ -172,7 +173,7 @@ For us, a symmetry of a formula $F$ is any $\phi\in NP_{|Var(F)|}$ that is an in
 
 
 
-We are going to search for symmetries in a CNF formula $F$. Until now we have a naive method in order to do this: for every $\phi \in NP_n$, check whether $\phi$ is an invariant of $F$. Nonetheless, the size of $NP_n$ is $2^n n!$ (super-exponential), which is far worse than even brute-force SAT solving. Instead, we will reduce the problem of symmetry detection to a colored graph automorphism problem [\ref{sec:complexity}].\\
+We are going to search for symmetries in a CNF formula $F$. Until now we have a naive method in order to do this: for every $\phi \in NP_n$, check whether $\phi$ is an invariant of $F$. Nonetheless, the size of $NP_n$ is $2^n n!$ (super-exponential), which is far worse than even brute-force SAT solving. Instead, we will reduce the problem of symmetry detection to a colored graph automorphism problem (Section~\ref{sec:complexity}).\\
 
 
 
@@ -182,7 +183,7 @@ We are going to search for symmetries in a CNF formula $F$. Until now we have a 
 
 
 \begin{definition}\label{def:coloring}
-  Let $G = (V,E)$ be a graph where $V$ is the set of nodes and $E$ be the set of edges, represented as unordered pairs. A \emph{coloring} of a graph its a partition  $(V_1,...,V_n)$ of $V$. Each  $V_i$ is called a \emph{color}, and for every $x\in V_i$ it is said that $x$ with color $i$. Also, let $v\in V$ we define $$d(v, V_i) = |\{u \in V_i : (u,v)\in E\}|.$$
+  Let $G = (V,E)$ be a graph where $V$ is the set of nodes and $E$ be the set of edges, represented as unordered pairs. A \emph{coloring} of a graph is a partition  $(V_1,...,V_n)$ of $V$. Each  $V_i$ is called a \emph{color}, and for every $x\in V_i$ it is said that $x$ has color $i$. Also, let $v\in V$ we define $$d(v, V_i) = |\{u \in V_i : (u,v)\in E\}|.$$
   We say that a coloring is \emph{stable} if
   $$d(u,V_i) = d(v,V_i), \qquad  \forall u,v \in V_j,\ \forall i,j \in 1,...,n.$$
 
@@ -302,7 +303,7 @@ And now we reach, in both modifications, a discrete coloring. Now we have two sy
 
 \end{example}
 
-Now that we have the right tool we can deepen in our study. In order to discover symmetries in a formula $F$  we will apply this method to it associated symmetry graph $S_F$.
+Now that we have the right tool we can go deeper in our study. In order to discover symmetries in a formula $F$  we will apply this method to its associated symmetry graph $S_F$.
 
 \begin{definition}
   Let $F$ be a CNF formula, the associated symmetry graph $S_F$, is a colored undirected graph such that:
@@ -311,11 +312,11 @@ Now that we have the right tool we can deepen in our study. In order to discover
     \begin{itemize}
     \item Clause node: there is a node $n_C$ with color 0 for every clause $C \in F$.
     \item Positive Literal node: there is a node $n_x$ with color 1 for every variable $x\in Var(F)$.
-    \item Negative Literal node: there is a node $n_{\neg x}$ with color 1 every variable $x\in Var(F)$.
+    \item Negative Literal node: there is a node $n_{\neg x}$ with color 1 for every variable $x\in Var(F)$.
     \end{itemize}
   \item has as edges (represented as unordered pairs):
     \begin{itemize}
-    \item Clause edges: for every clause $C\in F$, and for every literal $l\in C$ there is an edge $(n_c, n_l)$.
+    \item Clause edges: for every clause $C\in F$, and for every literal $l\in C$ there is an edge $(n_C, n_l)$.
     \item Variable edges: for every variable $x\in Var(F)$ there is an edge $(n_x,n_{\neg x})$.
     \end{itemize}
   \end{itemize}
@@ -327,17 +328,17 @@ Now that we have the right tool we can deepen in our study. In order to discover
 
 Once we have detected for our formula $F$  its group of symmetries $\mathfrak{G}_F$ we want to disambiguate its properties. That is, in the same way as Clause Learning \ref{sub:clauselearning}, we want to add a predicate in order to allow any algorithm to consider the rest of the possible values  automatically.\\
 
-Although this idea tend to be portrayed with a lot of fancy tools, it is in fact a really simple idea once well explained: we are going to order the satisfying assignments of $F$ and only consider true the least of them. This idea is correct, as we can easily make an ordering on the assignment of $Var(F)$. The interesting idea of this method resides on how to translate it to propositional logic language.\\
+Although this idea tends to be portrayed with a lot of fancy tools, it is in fact a really simple idea once well explained: we are going to order the satisfying assignments of $F$ and only accept the least of them. This idea is correct, as we can easily make an ordering on the assignment of $Var(F)$. The interesting idea of this method resides in how to translate it to propositional logic language.\\
 
 We are going to order the assignments in lexicographic order. We consider $Var(F) = \{x_i : 1 \le i \le n\}$, and given two assignments $\alpha, \beta$ on $Var(F)$,
 \begin{align*} 
   \alpha \le \beta \iff& \forall i \in \{1,...,n\}, \\  & \left(\forall j \in \{i+1,...,n\},\ \alpha(x_j) = \beta(x_j)\right) \implies \alpha(x_i) \le \beta(x_i).
 \end{align*}
     
-Then we are going to impose that, for every orbit of a symmetry $\pi \in \mathfrak{G}_F$, we have that $\alpha\le \alpha\circ\pi$, therefore having only one correct assignment. This is translated to formulas thanks to lex-leader predicate.
+Then we are going to impose that, for every symmetry $\pi \in \mathfrak{G}_F$, we have that $\alpha\le \alpha\circ\pi$, therefore keeping only one assignment (the least one) in each orbit. This is translated to formulas thanks to lex-leader predicate.
 
 
-\begin{definition}[10.7\cite{sakallah2009symmetry}]
+\begin{definition}[Definition 10.7 of \cite{sakallah2009symmetry}]
 
   Let $F$ be a CNF formula, $X=\{x_i: 1\le i \le n\}=Var(F)$ and $\pi \in \mathfrak{G}_F$, we define the \emph{lex-leader predicate} $PP(X,\pi)$ as
 
@@ -355,7 +356,7 @@ Then we are going to impose that, for every orbit of a symmetry $\pi \in \mathfr
 \end{definition}
 
 
-And we have that, considering $F\land \rho(F)$ only the least of the symmetries can be considered. 
+Therefore, in each orbit of satisfying assignments of $F$ only the least one satisfies $F\land \rho(F)$, and $F\land \rho(F)$ is satisfiable if and only if $F$ is. 
 
 
 
@@ -365,13 +366,13 @@ And we have that, considering $F\land \rho(F)$ only the least of the symmetries 
 \subsection{Autark assignments}
 \label{sec:autark}
 
-Once we have defined what is a CNF formula and what is a problem we can proceed to define this anticipated concept.
+Once we have defined what a CNF formula is and what a problem is we can proceed to define this anticipated concept.
 
 \begin{definition}
   A partial assignment $\alpha$ is called autark for a CNF formula $F$ if for every clause $C \in F$ it happens that if $Var(C) \cap Var(\alpha) \ne \emptyset $ then $C\alpha = 1$.
 \end{definition}
 
-An autark assignment $\alpha$ for a CNF formula $F$ is an assignment that satisfies all clauses that it 'touches'. These assignments provide simplifications of the CNF formulas in the context of satisfiability, as they generate a new CNF formula $F\alpha$ that is satisfiable if, and only if, $F$ is satisfiable. In set notation we can state that $\alpha$ is autark for $F$ if $F\alpha \subseteq F$ (and non-trivially autark if $F\alpha \subsetneq F$, i.e., $Var(\alpha) \cap Var(F) \ne \emptyset$). Subsequently, trying to find simple autark assignments is good practice.\\
+An autark assignment $\alpha$ for a CNF formula $F$ is an assignment that satisfies all clauses that it 'touches'. These assignments provide simplifications of the CNF formulas in the context of satisfiability, as they generate a new CNF formula $F\alpha$ that is satisfiable if, and only if, $F$ is satisfiable. In set notation we can state that $\alpha$ is autark for $F$ if $F\alpha \subseteq F$ (and non-trivially autark if $F\alpha \subsetneq F$, i.e., $Var(\alpha) \cap Var(F) \ne \emptyset$). Consequently, trying to find simple autark assignments is good practice.\\
 
 
 Should it happen that we have an algorithm for the Autark Finding Problem, iterating it, we could find a satisfying assignment of any given formula if such an assignment exists, therefore solving FSAT. Let us define the problem formally:
@@ -396,7 +397,7 @@ Should it happen that we have an algorithm for the Autark Finding Problem, itera
 \end{proof}
 
 
-The most common autark assignment is the pure literal. A literal $l$ is a pure literal for a formula $F$ if there is no $\neg l$ in $F$. The partial assignment that only maps $l\to 1$ is an autark assignment for $F$. This type of autark is used in the DPLL algorithm [\ref{sec:dpll}]. The MS algorithm [\ref{alg:MS}] also uses an autark finding technique.
+The most common autark assignment is the pure literal. A literal $l$ is a pure literal for a formula $F$ if $l$ occurs in $F$ and $\neg l$ does not. The partial assignment that only maps $l\to 1$ is an autark assignment for $F$. This type of autark assignment is used in the DPLL algorithm (Section~\ref{sec:dpll}). The MS algorithm (Section~\ref{alg:MS}) also uses an autark finding technique.
 
 \begin{corollary}
 The autark finding problem is FNP-Complete (under Turing reductions).
@@ -409,10 +410,10 @@ Since checking whether a non-trivial assignment is autark is linear in the numbe
 
 
 \subsection{Tseitin Theorem}
-Now that we are able to talk about efficiency, it is time to talk about an interesting, anticipated result. If we remember Lindenbaum algebra [\ref{def:linden}], we defined a quotient space on the formulas in terms of logical equivalence. In order to solve GSAT, we do not need to solve arbitrary formulas directly: it suffices to find a polynomial-time transformation from any formula $F$ to an equisatisfiable formula in a restricted language $\mathscr{F}$ (such as CNF or 3-CNF). The naive approach to finding a logically equivalent CNF formula is straightforward:\\
+Now that we are able to talk about efficiency, it is time to talk about an interesting, anticipated result. Recall that in the Lindenbaum algebra (Section~\ref{def:linden}) we defined a quotient space on the formulas in terms of logical equivalence. In order to solve GSAT, we do not need to solve arbitrary formulas directly: it suffices to find a polynomial-time transformation from any formula $F$ to an equisatisfiable formula in a restricted language $\mathscr{F}$ (such as CNF or 3-CNF). The naive approach to finding a logically equivalent CNF formula is straightforward:\\
 
 \begin{proposition}
-  There is a $CNF$ formula in each equivalence class. Moreover, given a formula $f\in Form$ we are able to find an equivalent $CNF$ formula.
+  There is a $CNF$ formula in each equivalence class. Moreover, given a formula $\phi_1\in Form$ we are able to find an equivalent $CNF$ formula.
 \end{proposition}
 \begin{proof}
  Given $\phi_1 \in Form$ we make the truth table of $\phi_1$. Two formulas are in the same equivalence class if, and only if, they share the same truth table. \\
@@ -421,7 +422,7 @@ Now that we are able to talk about efficiency, it is time to talk about an inter
 \end{proof}
 
 
-  This method is interesting as it shows the truth table as the collection of all two-valued assignments $\alpha$ such that $Var(\alpha) = Var(\phi_1)$. Nonetheless it is not a method that should be considered useful, as it takes exponential time. Tseitin's theorem provides us with a solution to the satisfiability problem that runs in polynomial time by introducing auxiliary variables, yielding an \emph{equisatisfiable} formula (rather than a logically equivalent one). We will need a lemma first:
+  This method is interesting as it shows the truth table as the collection of all two-valued assignments $\alpha$ such that $Var(\alpha) = Var(\phi_1)$. Nonetheless it is not a method that should be considered useful, as it takes exponential time. Tseitin's theorem provides us with a polynomial-time transformation that, by introducing auxiliary variables, yields an \emph{equisatisfiable} formula (rather than a logically equivalent one). We will need a lemma first:
 
   \begin{lemma}
     For every propositional formula there is an associated Boolean circuit.
@@ -484,13 +485,13 @@ Now that we are able to talk about efficiency, it is time to talk about an inter
   
   \subsection{From non-constructive to constructive}
   \label{sub:fromnon}
-  In this subsection we explain how a constructive SAT-solver can be made from a non-constructive SAT-solver without changing its exponential base (i.e., up to a polynomial factor, under $O^*(\cdot)$ notation), assuming the exponential time hypothesis [\ref{hyp:exponential_time}]. 
+  In this subsection we explain how a constructive SAT-solver can be made from a non-constructive SAT-solver without changing its exponential base (i.e., up to a polynomial factor, under $O^*(\cdot)$ notation). 
 
   \begin{proposition}
-    Let $\phi$ be an oracle that decides SAT in $O(\varphi(n+m))$ where $n$ is the number of variables and $m$ the number of clauses. Then we can construct an algorithm that computes FSAT in $O(n(\varphi(n+m)+m))$.
+    Let $\mathcal{O}$ be an oracle that decides SAT in $O(\varphi(n+m))$ where $n$ is the number of variables and $m$ the number of clauses. Then we can construct an algorithm that computes FSAT in $O(n(\varphi(n+m)+m))$.
   \end{proposition}
   \begin{proof}
-    We will iteratively expand a partial assignment $\alpha$. $\alpha$ initially maps all variables to $\upsilon$. The procedure takes as input a CNF formula $F$. The algorithm that solves FSAT is described in [\ref{alg:constructive}]. It is based on the notion that, if $F$ is satisfiable, either $F\{x=1\}$ or $F\{x=0\}$ is satisfiable. We are able to explore the variables linearly, being sure that we are always assigning a valid value to each variable. 
+    We will iteratively expand a partial assignment $\alpha$. $\alpha$ initially maps all variables to $\upsilon$. The procedure takes as input a CNF formula $F$. The algorithm that solves FSAT is described in Algorithm~\ref{alg:constructive}. It is based on the notion that, if $F$ is satisfiable, either $F\{x=1\}$ or $F\{x=0\}$ is satisfiable. We are able to explore the variables linearly, being sure that we are always assigning a valid value to each variable. 
 
     
     \begin{algorithm}
@@ -503,10 +504,10 @@ Now that we are able to talk about efficiency, it is time to talk about an inter
   \State $\alpha \gets$ empty partial assignment.
   \State
     \For{$x\in Var(F)$}
-    \If{$\phi(F_0\{x=1\})$}
+    \If{$\mathcal{O}(F_0\{x=1\})$}
     \State $\alpha += \{x = 1\}$
     \State $F_0 \gets F_0\{x=1\}$
-    \Else \If{$\phi(F_0\{x=0\})$} 
+    \Else \If{$\mathcal{O}(F_0\{x=0\})$} 
     \State $\alpha += \{x = 0\}$
     \State $F_0 \gets F_0\{x=0\}$
     \Else
@@ -519,7 +520,7 @@ Now that we are able to talk about efficiency, it is time to talk about an inter
   \end{algorithmic}
 \end{algorithm}
 
-Let us analyze the complexity of this algorithm. We make at most $n$ repetitions of the for loop, and on each repetition we call $\phi$ (at most twice) and simplify the formula after assigning a variable (in $O(m)$ time). Therefore the procedure runs in $O(n(\varphi(n+m)+m))$.
+Let us analyze the complexity of this algorithm. We make at most $n$ repetitions of the for loop, and on each repetition we call $\mathcal{O}$ (at most twice) and simplify the formula after assigning a variable (in $O(m)$ time). Therefore the procedure runs in $O(n(\varphi(n+m)+m))$.
 \end{proof}
 
-Assuming ETH, $\varphi$ is exponential in $n$, and therefore the polynomial overhead factor $n$ does not change the exponential base: under $O^*(\cdot)$ notation (which suppresses polynomial factors), $O^*(\varphi(n+m))$ is the same as $O^*(n(\varphi(n+m)+m))$. Thus, up to polynomial factors, SAT and FSAT have the same exponential complexity. In this text we will only deal with non-constructive solvers in the combinatorics section [\ref{sec:combu}]. 
+Whenever $\varphi$ is exponential in $n$ (as ETH predicts, see Section~\ref{hyp:exponential_time}), the polynomial overhead factor $n$ does not change the exponential base: under $O^*(\cdot)$ notation (which suppresses polynomial factors), $O^*(\varphi(n+m))$ is the same as $O^*(n(\varphi(n+m)+m))$. Thus, up to polynomial factors, SAT and FSAT have the same exponential complexity. In this text we will only deal with non-constructive solvers in the combinatorics section (Section~\ref{sec:combu}). 
